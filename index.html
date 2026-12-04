@@ -328,6 +328,10 @@ svg.box,svg.strip{display:block;overflow:visible;font-family:var(--body)}
           <h2 id="studies-h" class="vh">Exercises</h2>
           <div id="studylist"></div>
         </section>
+        <section id="eightbox" class="studies" aria-labelledby="eight-h" hidden>
+          <h2 id="eight-h" class="vh">8 strings</h2>
+          <ul class="songlist"><li><a class="song" href="eight/"><span class="song-main"><span class="song-title">Chords on 8 strings</span><span class="song-meta">Every movable shape with the root on the low A or the low B, no barre across the eight</span></span></a></li></ul>
+        </section>
         <p id="nomatch" class="small" hidden>Nothing matches that search.</p>
       </div>
     </div>
@@ -2002,10 +2006,10 @@ function renderLibrary(){
 }
 /* Categories, as on Valve Finder: the songs he plays are Contemporary, the main list; Classical (only where the singer
    key is) and Exercises sit beside it. The choice is kept on the device. */
-var CATS = [{id: "contemporary", label: "Contemporary", box: "contemporary"}, {id: "classical", label: "Classical", box: "classical"}, {id: "exercises", label: "Exercises", box: "studies"}];
+var CATS = [{id: "contemporary", label: "Contemporary", box: "contemporary"}, {id: "classical", label: "Classical", box: "classical"}, {id: "exercises", label: "Exercises", box: "studies"}, {id: "eight", label: "8 strings", box: "eightbox"}];
 var libCat = (function(){ try { return localStorage.getItem("ff.cat") || "contemporary"; } catch(e){ return "contemporary"; } })();
 function renderCats(){
-  var n = {contemporary: (archive || []).filter(function(m){ return m.kind === "arrangement" && m.page; }).length, classical: (classical || []).length, exercises: (studies || []).length};
+  var n = {contemporary: (archive || []).filter(function(m){ return m.kind === "arrangement" && m.page; }).length, classical: (classical || []).length, exercises: (studies || []).length, eight: 1};
   var cur = n[libCat] ? libCat : "contemporary";
   var nav = $("cats");
   var shown = CATS.filter(function(c){ return n[c.id]; });
