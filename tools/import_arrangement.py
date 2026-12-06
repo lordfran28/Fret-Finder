@@ -57,6 +57,10 @@ def shelf_look(html, instrument="guitar", back="../../"):
     grips = '<script src="../../assets/grips.js" defer></script>'
     html = html.replace(grips, "")
     html = html.replace("</body>", grips + "</body>", 1) if "</body>" in html else html + grips
+    # A run split across a bar line keeps one set of numbers, so it reads as one run.
+    runs = '<script src="../../assets/runs.js" defer></script>'
+    html = html.replace(runs, "")
+    html = html.replace("</body>", runs + "</body>", 1) if "</body>" in html else html + runs
     return html
 
 
