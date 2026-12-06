@@ -116,3 +116,27 @@ def write(slug, D8, C8=None, title_note=''):
     e = re.sub(r'<title>(.*?)</title>', lambda m: '<title>%s · 8 strings</title>' % m.group(1).split(' · ')[0], e, 1)
     open(root + 'eight.html', 'w').write(e)
     return root + 'eight.html'
+
+def fingers(f):
+    """How many fingers a grip needs. One finger may lie across several strings at a
+    fret (a barre) as long as no string it crosses wants a lower fret, and two of the
+    four may do that. 6 December 2026: the low note was being added to grips that
+    already used four fingers, so pages showed chords no hand can hold."""
+    pressed = [(i, x) for i, x in enumerate(f) if isinstance(x, int) and x > 0]
+    if not pressed:
+        return 0
+    n, saves = len(pressed), []
+    for fr in sorted({x for _, x in pressed}):
+        idx = [i for i, x in pressed if x == fr]
+        run = [idx[0]]
+        for a, b in zip(idx, idx[1:]):
+            if all(f[k] <= 0 or f[k] >= fr for k in range(a + 1, b)):
+                run.append(b)
+            else:
+                if len(run) > 1:
+                    saves.append(len(run) - 1)
+                run = [b]
+        if len(run) > 1:
+            saves.append(len(run) - 1)
+    saves.sort(reverse=True)
+    return n - sum(saves[:2])
