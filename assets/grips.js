@@ -54,7 +54,15 @@
   };
   var pos = function (f) { var p = f.filter(function (x) { return x > 0; }); return p.length ? Math.min.apply(null, p) : 0; };
   function ordinal(n) { var s = ["th", "st", "nd", "rd"], v = n % 100; return n + (s[(v - 20) % 10] || s[v] || s[0]); }
-  var SNAME = ["low E", "A", "D", "G", "B", "high E"];
+  /* what each string is called, worked out from the tuning, so an 8-string
+     page says "low A" and "low B" where a six-string says "low E" */
+  var LET = ["C", "C\u266f", "D", "E\u266d", "E", "F", "F\u266f", "G", "A\u266d", "A", "B\u266d", "B"];
+  var SIX = ["low E", "A", "D", "G", "B", "high E"];
+  var SNAME = OPEN.map(function (m, i) {
+    var k = i - (OPEN.length - 6);
+    return k >= 0 ? SIX[k] : "low " + LET[m % 12];
+  });
+  var EXTRA = Math.max(0, NSTR - 6);          // the low strings a six-string hasn't got
   function describe(f) {
     var p = pos(f), lo = f.findIndex(function (x) { return x >= 0; });
     var top = Math.max.apply(null, f), opens = f.some(function (x) { return x === 0; });
@@ -133,14 +141,20 @@
       if (Object.keys(got).length !== npc) return;
       var low = Math.min.apply(null, ns.filter(function (m) { return m !== null; }));
       if (low % 12 !== bass) return;
+      // a bass way down on one of the extra strings with the chord up top is
+      // how an 8-string is played, so the gap under the chord doesn't count
+      var body = (EXTRA && on[0] < EXTRA && on.length > 1 && on[1] - on[0] <= EXTRA + 2) ? 1 : 0;
       var inner = 0;
-      for (var s = on[0]; s <= on[on.length - 1]; s++) if (f[s] < 0) inner++;
+      for (var s = on[body]; s <= on[on.length - 1]; s++) if (f[s] < 0) inner++;
       if (inner > 1) return;
       var fr = f.filter(function (x) { return x > 0; });
       var hasOpen = f.some(function (x) { return x === 0; });
       if (!fr.length) return;
       var lo = Math.min.apply(null, fr), hi = Math.max.apply(null, fr);
-      if (hasOpen && !opens0 && hi > 4) return;
+      // an open low A or B under a grip up the neck is the point of the extra
+      // strings, so that one doesn't count as an open-string grip
+      var openHi = f.some(function (x, i) { return x === 0 && i >= EXTRA; });
+      if (openHi && !opens0 && hi > 4) return;
       if (hi - lo > (lo >= 7 ? 4 : 3)) return;
       var fingers = fr.length;
       if (fingers > 4) {
@@ -152,18 +166,82 @@
       if (fstr(f) === fstr(f0)) return;
       var p = lo, d = near.reduce(function (s, q) { return s + q[1] * Math.abs(p - q[0]); }, 0);
       var topN = Math.max.apply(null, ns.filter(function (m) { return m !== null; }));
-      var score = d - 0.35 * on.length + (topN === top0 ? -0.6 : 0) + (hasOpen ? 0.8 : 0) + (inner ? 0.4 : 0) + 0.15 * (hi - lo);
+      // a grip that reaches the extra low strings is worth seeing, so it is
+      // not pushed down the list the way an ordinary open-string grip is
+      var deep = EXTRA && on[0] < EXTRA;
+      var score = d - 0.35 * on.length + (topN === top0 ? -0.6 : 0) + (openHi ? 0.8 : 0)
+        + (inner ? 0.4 : 0) + 0.15 * (hi - lo) + (deep ? -1.1 : 0);
       out.push({ f: f, score: score, p: p });
     }
     out.sort(function (a, b) { return a.score - b.score; });
     var keep = [];
     out.forEach(function (o) {
-      if (keep.length >= 7) return;
+      if (keep.length >= (EXTRA ? 9 : 7)) return;
       // one grip per hand position and string set: a near twin of one already kept adds nothing
       if (keep.some(function (k) { return Math.abs(k.p - o.p) <= 1 && k.f.map(function (x) { return x < 0; }).join() === o.f.map(function (x) { return x < 0; }).join(); })) return;
       keep.push(o);
     });
     return keep.map(function (o) { return { name: null, f: o.f, why: describe(o.f) }; });
+  }
+
+  /* the same grip with one of the extra low strings under it.
+     The point of the 8th and 7th string is not a new shape: it is the grip he
+     already knows with a bass a long way below it. These come first in the
+     arrows, before the other places on the neck, so they are easy to find.
+     Only what the hand can really hold: the open string, or a fret at or under
+     the grip's lowest, where the index can take it. */
+  var IVNAME = { 0: "the root", 2: "the 9th", 3: "the 3rd", 4: "the 3rd", 5: "the 4th",
+                 7: "the 5th", 9: "the 6th", 10: "the 7th", 11: "the 7th" };
+  function lowAdds(f0, name) {
+    if (!EXTRA) return [];
+    var r = rootPc(name);
+    if (r === null) return [];
+    var on = [], i;
+    for (i = 0; i < NSTR; i++) if (f0[i] >= 0) on.push(i);
+    if (!on.length || on[0] < EXTRA) return [];          // already down there
+    var fr0 = f0.filter(function (x) { return x > 0; });
+    var lo0 = fr0.length ? Math.min.apply(null, fr0) : 0;
+    var hi0 = fr0.length ? Math.max.apply(null, fr0) : 0;
+    var bass0 = (OPEN[on[0]] + f0[on[0]]) % 12;
+    var have = {}, lowest = 999;
+    notes(f0).forEach(function (m) { if (m !== null) { have[m % 12] = 1; lowest = Math.min(lowest, m); } });
+    var out = [];
+    for (var s = EXTRA - 1; s >= 0; s--) {               // the 7th string, then the 8th
+      if (on[0] - s > EXTRA + 2) continue;               // too wide a gap to damp
+      for (var fr = 0; fr <= 12; fr++) {
+        if (OPEN[s] + fr >= lowest) continue;            // it has to be under the chord
+        var pc = (OPEN[s] + fr) % 12, iv = (pc - r + 12) % 12;
+        if (!(iv in IVNAME)) continue;                   // nothing under it that grates
+        // held down: a note of the chord, or the root, the 5th, the 9th, the 6th.
+        // open: anything the ear takes, since a ringing low A or B under a chord it
+        // doesn't belong to often works - his own finding, and it costs no finger.
+        if (fr > 0 && !have[pc] && iv !== 0 && iv !== 7 && iv !== 2 && iv !== 9) continue;
+        if (fr > 0) {
+          if (!fr0.length || fr > lo0) continue;         // the index has to take it
+          if (hi0 - fr > (fr >= 7 ? 4 : 3)) continue;    // and the hand has to span it
+          var nf = f0.slice(); nf[s] = fr;
+          var at = []; nf.forEach(function (x, k) { if (x === fr) at.push(k); });
+          var held = nf.filter(function (x) { return x > 0; }).length;
+          if (held - (at.length > 1 ? at.length - 1 : 0) > 4) continue;
+        }
+        var f = f0.slice(); f[s] = fr;
+        var what = IVNAME[iv] + (have[pc] ? "" : " as a pedal");
+        var kind = iv === 0 ? 0 : pc === bass0 ? 1 : iv === 7 ? 2 : have[pc] ? 3 : 4;
+        out.push({
+          name: null, f: f, _k: [kind, fr ? 1 : 0, EXTRA - s],
+          why: "With " + what + " under it: " +
+               (fr ? ordinal(fr) + " fret of the " + SNAME[s] : "the open " + SNAME[s]) + " string"
+        });
+      }
+    }
+    out.sort(function (a, b) { return a._k[0] - b._k[0] || a._k[1] - b._k[1] || a._k[2] - b._k[2]; });
+    var keep = [], seen = {};
+    out.forEach(function (o) {
+      var pc = null; o.f.forEach(function (x, k) { if (k < EXTRA && x >= 0) pc = (OPEN[k] + x) % 12; });
+      if (seen[pc] || keep.length >= 4) return;
+      seen[pc] = 1; keep.push(o);
+    });
+    return keep;
   }
 
   /* the other chords the page suggests for this bar (its compendium's chord options) */
@@ -268,7 +346,8 @@
         near.push([pos(g0.f), 0.25]);
         var nChords = step.__ffBar ? perBar[step.__ffBar] : 1;
         var lo = lowOption(step, step.__ffK);
-        list = [{ name: null, f: g0.f, why: "" }].concat(lo ? [lo] : [], sameChord(g0.f, near), pageOptions(step, step.__ffK, nChords));
+        list = [{ name: null, f: g0.f, why: "" }].concat(lo ? [lo] : [], lowAdds(g0.f, g0.name),
+          sameChord(g0.f, near), pageOptions(step, step.__ffK, nChords));
         return list;
       }
       var box = document.createElement("div");
