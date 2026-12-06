@@ -277,13 +277,18 @@ def walk(tokens, w, mult=F(1), out=None):
                 i = _skip_setting(tokens, i + 1, name)
                 continue
             if name == 'partial':
-                if i + 1 < n and tokens[i + 1][0] == 'num':
-                    d = int(tokens[i + 1][1]); k = i + 2; dots = 0
+                k = i + 1
+                if k < n and tokens[k][0] == 'num':
+                    d = int(tokens[k][1]); k += 1
+                    dots = 0
                     while k < n and tokens[k][0] == 'dot':
                         dots += 1; k += 1
                     ln = F(4, d) * (2 - F(1, 2 ** dots)) if dots else F(4, d)
+                    if k + 1 < n and tokens[k][0] == 'other' and tokens[k][1] == '*' \
+                            and tokens[k + 1][0] == 'num':
+                        ln *= int(tokens[k + 1][1]); k += 2
                     w.pickup.append((w.t, ln))
-                i = _skip_setting(tokens, i + 1, name)
+                i = k
                 continue
             if name in ('key', 'clef', 'tempo', 'mark', 'bar',
                         'set', 'unset', 'override', 'revert', 'tweak', 'change'):
@@ -617,6 +622,9 @@ def _bars(w, bar_len, pickup):
     else:
         lens = [(F(0), bar_len)]
     pk = w.pickup[0][1] if w.pickup else pickup
+    shorten = {}
+    for when, ln in w.pickup[1:]:
+        shorten[when] = ln
     edges, bar, t = [], 1, F(0)
     end = max((nt.at + nt.len for nt in w.out), default=F(0))
     cur = lens[0][1]
@@ -626,7 +634,7 @@ def _bars(w, bar_len, pickup):
     while t <= end:
         while gi + 1 < len(lens) and lens[gi + 1][0] <= t:
             gi += 1
-        cur = lens[gi][1]
+        cur = shorten.get(t, lens[gi][1])
         edges.append((t, bar, cur)); t += cur; bar += 1
         if len(edges) > 20000:
             break
