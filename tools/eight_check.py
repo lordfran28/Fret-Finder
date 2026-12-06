@@ -46,7 +46,9 @@ def fingers(f):
 
 
 def reach(lo):
-    return 4 if lo >= 7 else 3
+    """How many frets apart the hand can hold at that height on the neck:
+    four frets below the 5th (a span of 3), five from the 5th up (a span of 4)."""
+    return 4 if lo >= 5 else 3
 
 
 def grip_trouble(f):
