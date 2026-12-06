@@ -36,10 +36,12 @@ def sweep(root):
     files = subprocess.run(['grep', '-rl', '--include=*.ly',
                             'mutopiainstrument.*[Gg]uitar', root],
                            capture_output=True, text=True).stdout.split()
-    clean = near = bad = err = 0
+    clean = near = bad = err = skipped = 0
     for f in files:
         try:
             s = L.read(f)
+            if getattr(s, 'unread', None):
+                skipped += 1
             if not s.parts:
                 err += 1; continue
             b = L.check(s)
@@ -51,8 +53,9 @@ def sweep(root):
                 bad += 1
         except Exception:
             err += 1
-    print('%d scores: %d read clean, %d all but a bar or two, %d with more wrong, %d unread'
-          % (len(files), clean, near, bad, err))
+    print('%d scores: %d read clean, %d all but a bar or two, %d with more wrong, '
+          '%d with a voice in their own Scheme, %d unread'
+          % (len(files), clean, near, bad, skipped, err))
 
 
 if __name__ == '__main__':

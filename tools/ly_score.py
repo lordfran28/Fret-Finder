@@ -144,7 +144,8 @@ TOKEN = re.compile(r"""
   | (?P<cmd>\\[A-Za-z]+)
   | (?P<chord><[^<>]*>)
   | (?P<rest>\b[Rrs](?![a-zA-Z0-9]*[a-z]))
-  | (?P<word>\b[a-h](?:is|es|s|f)*[',]*)
+  | (?P<word>\b[a-h](?:is|es|s|f)*[',]*(?![a-zA-Z]))
+  | (?P<ident>[A-Za-z][A-Za-z0-9]*)
   | (?P<num>\d+)
   | (?P<frac>/)
   | (?P<dot>\.)
@@ -161,7 +162,40 @@ ARG_CMDS = {'tempo', 'mark', 'clef', 'key', 'time', 'partial', 'bar', 'tweak',
             'context', 'grace', 'acciaccatura', 'appoggiatura', 'afterGrace'}
 
 
+def _scheme(body):
+    """Take out the Scheme a score carries for engraving: #'(0 . 3), #(ly:make-moment 1 16),
+    ##t, #'down. Left in, its dots and numbers read as durations."""
+    out, i, n = [], 0, len(body)
+    while i < n:
+        if body[i] == '#':
+            j = i + 1
+            while j < n and body[j] in "'`,@":
+                j += 1
+            if j < n and body[j] == '(':
+                depth, k = 0, j
+                while k < n:
+                    if body[k] == '(':
+                        depth += 1
+                    elif body[k] == ')':
+                        depth -= 1
+                        if depth == 0:
+                            k += 1; break
+                    k += 1
+                out.append(' '); i = k; continue
+            if j < n and body[j] == '"':
+                k = body.find('"', j + 1)
+                out.append(' '); i = (k + 1) if k > 0 else n; continue
+            k = j
+            while k < n and (body[k].isalnum() or body[k] in '.-_#:'):
+                k += 1
+            if k > i + 1:
+                out.append(' '); i = k; continue
+        out.append(body[i]); i += 1
+    return ''.join(out)
+
+
 def _tok(body):
+    body = _scheme(body)
     # a hairpin or a slur written with a backslash would otherwise leave a stray
     # angle bracket behind and swallow the next notes as a chord
     body = re.sub(r'\\[<>!()\[\]~^_.|]', ' ', body)
@@ -345,9 +379,8 @@ def _skip_setting(tokens, i, name):
     """`\\time 3/4`, `\\key d \\major`, `\\clef treble`, `\\partial 8` and friends."""
     n = len(tokens)
     if name in ('set', 'unset', 'override', 'revert', 'tweak'):
-        while i < n and tokens[i][0] not in ('open', 'close', 'bar'):
-            if tokens[i][0] == 'cmd' and tokens[i][1][1:] not in ('override', 'revert'):
-                break
+        # `\set Staff.x = #'y`: the property and its value, and not a note after them
+        while i < n and tokens[i][0] in ('ident', 'other', 'num', 'str', 'scm', 'frac', 'dot'):
             i += 1
         return i
     if name == 'tempo':
@@ -373,7 +406,15 @@ def _skip_setting(tokens, i, name):
 
 
 def _skip_group(tokens, i):
+    """The braced group at i, or the single note standing in for one."""
     n = len(tokens)
+    if i < n and tokens[i][0] in ('word', 'chord', 'rest'):
+        j = i + 1
+        if j < n and tokens[j][0] == 'num':
+            j += 1
+        while j < n and tokens[j][0] == 'dot':
+            j += 1
+        return j
     if i < n and tokens[i][0] == 'open':
         depth, j = 1, i + 1
         while j < n and depth:
@@ -383,7 +424,7 @@ def _skip_group(tokens, i):
                 depth -= 1
             j += 1
         return j
-    return min(n, i + 2)
+    return min(n, i + 1)
 
 
 def _group(tokens, i):
@@ -402,9 +443,9 @@ def _repeat(tokens, i, w, mult):
     """\\repeat volta N { body } \\alternative { {..} {..} } written out in playing order."""
     n = len(tokens)
     j = i + 1
-    kind = tokens[j][1] if j < n and tokens[j][0] == 'word' else ''
-    if j < n and tokens[j][0] in ('word', 'other', 'str'):
-        kind = tokens[j][1]; j += 1
+    kind = ''
+    if j < n and tokens[j][0] in ('ident', 'word', 'str'):
+        kind = tokens[j][1].strip('"'); j += 1
     times = 2
     if j < n and tokens[j][0] == 'num':
         times = int(tokens[j][1]); j += 1
@@ -516,7 +557,14 @@ def _note(tokens, i, w, mult):
         w.dur = base * (2 - F(1, 2 ** dots)) if dots else base
     elif dots:
         w.dur = w.dur * (2 - F(1, 2 ** dots))
-    ln = w.dur * mult
+    scale = F(1)
+    while j + 1 < n and tokens[j][0] == 'other' and tokens[j][1] == '*' and tokens[j + 1][0] == 'num':
+        num = int(tokens[j + 1][1]); j += 2
+        den = 1
+        if j + 1 < n and tokens[j][0] == 'frac' and tokens[j + 1][0] == 'num':
+            den = int(tokens[j + 1][1]); j += 2
+        scale *= F(num, den)
+    ln = w.dur * mult * scale
     if tok == 'R':
         ln = w.meter_len if getattr(w, 'meter_len', None) else ln
     # what hangs off the note: a tie, a fingering, an articulation, a dynamic
@@ -582,13 +630,19 @@ def read(path, want=None):
     bar_len = F(4 * meter[0], meter[1])
     pickup = _partial(body)
 
+    # a score can define its own music functions in Scheme; nothing here can expand
+    # them, so a voice that uses one is left unread rather than read wrongly
+    funcs = set(re.findall(r'(?m)^\s*([A-Za-z][A-Za-z0-9]*)\s*=\s*#\(define-music-function', text))
     vars_ = variables(body)
     parts = {}
+    unread = []
     got_times = None
     barlen = {}
     for name, src in vars_.items():
         if want and name not in want:
             continue
+        if funcs and re.search(r'\\(' + '|'.join(sorted(funcs)) + r')\b', src):
+            unread.append(name); continue
         if not re.search(r"[a-h](?:is|es)?[',]*\d", src) and not re.search(r'<[^<>]*>', src):
             continue                                   # no notes in it: \global and the like
         w = Walker(deutsch)
@@ -606,6 +660,7 @@ def read(path, want=None):
             got_times = list(w.times)
     sc = Score(parts, meter, key, title, composer, source)
     sc.barlen = barlen
+    sc.unread = unread
     return sc
 
 
