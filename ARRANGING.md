@@ -62,6 +62,13 @@ What the numbers mean:
 - **Play the bass.** Every now and again, where the voice holds or rests, a few quick notes on the bass strings
   leading into the next chord, and under the voice a bass that moves by step. Built by the rules in
   `techniques/bass.md` (Friedland's two books, Ron Carter, Graciano, Tracy Kim), not by copying one player. Not every bar.
+- **A bass run is one diagram.** The whole run goes in a single `R` item — every note of it, in order — so the page
+  draws it as one diagram with the dots numbered in the order they are played, or two where it crosses a position.
+  Never a string of single notes: an `X` of one note, then another, then another, gives a row of diagrams with one
+  dot each, which is unreadable and will not be played (his words, 6 December 2026: "sometimes you have random
+  diagrams with a single note on it and you call that a run… it's confusing and hard to read and I end up not
+  incorporating it"). A single bass note struck under a held chord is not a run and gets no diagram of its own:
+  it belongs in the chord's grip. Three notes is the shortest thing that may be called a run.
 
 ## Before it goes up
 
