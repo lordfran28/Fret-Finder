@@ -5,7 +5,9 @@
  "files": [
   "index.html",
   "mg-guitar.mp3",
-  "mg-voice.mp3.locked"
+  "mg-voice.mp3.locked",
+  "eight.html",
+  "mg-guitar-8.mp3"
  ],
  "addedAt": "2026-11-16T04:03:47Z"
 }
