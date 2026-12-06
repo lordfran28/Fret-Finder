@@ -60,7 +60,14 @@
     });
   }
 
+  /* a page whose every beat is its own figure says so, and nothing is joined there */
+  function separate() {
+    var m = document.querySelector('meta[name="ff-runs"]');
+    return !!m && m.getAttribute("content") === "separate";
+  }
+
   function run() {
+    if (separate()) return true;
     var steps = stepsInOrder();
     if (!steps.length) return false;
     if (!document.getElementById("ff-runs-css")) {
