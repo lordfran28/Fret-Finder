@@ -19,13 +19,24 @@ h3{font:italic 400 1.05rem var(--display);color:var(--muted);margin:14px 0 8px;f
 .card .notes{color:var(--muted);font-size:.85rem;min-height:1.2em}
 .card svg{display:block;width:130px;height:auto}
 .card button{font:400 .95rem var(--body);margin-top:4px;background:none;border:1px solid var(--line);border-radius:999px;padding:3px 10px;color:var(--accent);cursor:pointer}
+.also{margin:0 0 18px}
+.also a{color:var(--accent)}
+.blurb{color:var(--muted);max-width:58ch;margin:2px 0 10px;line-height:1.5}
+h2.movable{margin-top:36px}
+table.pedal{border-collapse:collapse;margin:6px 0 10px;font-size:.92rem}
+table.pedal th,table.pedal td{border-bottom:1px solid var(--line);padding:4px 10px 4px 0;text-align:left;vertical-align:top}
+table.pedal th{font:italic 400 .92rem var(--display);color:var(--muted)}
 .foot{margin-top:40px;color:var(--muted);font-size:.9rem}
 </style></head>
 <body>
 <header class="ff-shelf"><a href="../">&larr; Fret Finder</a><span class="ff-mark">8 strings</span></header>
 <main>
 <h1>Chords on 8 strings</h1>
-<p class="lede">The shapes on this page keep the hand on the two low strings and the ones beside them, with the root on the 8th string (the low A) or the 7th (the low B). None of them needs a barre across the eight strings. A muted string next to the root is skipped by the thumb or the pick. Pick a root and every shape moves to it; tap a chord to hear it. The strings run A B E A D G B E, low to high, and the big number is the fret of the lowest dot.</p>
+<p class="lede">Three things in order. What the open low A and low B are worth under each chord, since they cost no finger at all. Then the chords you already play with one of them underneath, same shape, same fingers, new bass. Then every movable shape with its root down on the 8th or 7th string, for any key. The strings run A B E A D G B E, low to high; a muted string next to the root is skipped by the thumb or the pick, and the big number is the fret of the lowest dot. Tap any chord to hear it.</p>
+<p class="also"><a href="scales.html">Scales on 8 strings &rarr;</a></p>
+<div id="opens"></div>
+<h2 class="movable">Every movable shape</h2>
+<p class="blurb">Root on the 8th string or the 7th, nothing open, so each one goes to any key. Pick a root and they all move to it.</p>
 <div class="roots" id="roots"><span>Root</span></div>
 <div id="chart"></div>
 <p class="foot">Shapes found by rule: the root lowest, every chord tone once (the fifth left out of some sevenths and ninths), no close intervals in the mud below the open D, four frets at most (a few stretch five, marked, for the 7th fret and up), four fingers at most.</p>
@@ -42,12 +53,18 @@ function at(sh){
   var fr = sh.f.map(function(f){ return f < 0 ? -1 : f + want; });
   var mn = Math.min.apply(null, fr.filter(function(f){ return f >= 0; }));
   if (mn < 1) fr = fr.map(function(f){ return f < 0 ? -1 : f + 12; });
+  /* and bring it back down: a shape sitting at the 15th fret is the same one at the 3rd */
+  while (Math.min.apply(null, fr.filter(function(f){ return f >= 0; })) - 12 >= 1)
+    fr = fr.map(function(f){ return f < 0 ? -1 : f - 12; });
   if (Math.max.apply(null, fr) > 19) return null;
   return fr;
 }
 function svg(fr, lab){
   var played = fr.map(function(f,i){return f>=0?f:null}).filter(function(f){return f!==null});
-  var lo = Math.min.apply(null, played), hi = Math.max.apply(null, played), top = lo, n = Math.max(4, hi - lo + 1);
+  var held = played.filter(function(f){ return f > 0; });
+  var anyOpen = played.some(function(f){ return f === 0; });
+  var lo = held.length ? Math.min.apply(null, held) : 1, hi = Math.max.apply(null, played);
+  var top = anyOpen ? 1 : lo, n = Math.max(4, hi - top + 1);
   var W = 130, x0 = 30, y0 = 26, sx = 12.5, sy = 24, H = y0 + sy*n + 20;
   var s = '<svg viewBox="0 0 ' + W + ' ' + H + '" xmlns="http://www.w3.org/2000/svg">';
   s += '<text x="4" y="' + (y0 + sy*0.8) + '" font-size="26" font-family="IM Fell French Canon,serif" fill="var(--ink)">' + top + '</text>';
@@ -56,6 +73,9 @@ function svg(fr, lab){
   fr.forEach(function(f, i){
     var x = x0 + i*sx;
     if (f < 0) s += '<text x="' + x + '" y="' + (y0 - 8) + '" font-size="11" text-anchor="middle" fill="var(--muted)">×</text>';
+    else if (f === 0) {
+      s += '<circle cx="' + x + '" cy="' + (y0 - 9) + '" r="4.6" fill="none" stroke="' + (lab[i] === 'R' ? 'var(--accent)' : 'var(--ink)') + '" stroke-width="1.5"/>';
+      s += '<text x="' + x + '" y="' + (y0 + sy*n + 13) + '" font-size="9.5" text-anchor="middle" fill="var(--muted)">' + lab[i] + '</text>'; }
     else { var y = y0 + (f - top + 0.5)*sy; var isR = lab[i] === 'R';
       s += '<circle cx="' + x + '" cy="' + y + '" r="5.5" fill="' + (isR ? 'var(--accent)' : 'var(--ink)') + '"/>';
       s += '<text x="' + x + '" y="' + (y0 + sy*n + 13) + '" font-size="9.5" text-anchor="middle" fill="var(--muted)">' + lab[i] + '</text>'; }
@@ -96,6 +116,71 @@ document.getElementById('chart').addEventListener('click', function(e){
 });
 var rb = document.getElementById('roots');
 NAMES.forEach(function(n, pc){ var b = document.createElement('button'); b.type = 'button'; b.textContent = n; b.setAttribute('aria-pressed', pc === root); b.onclick = function(){ root = pc; rb.querySelectorAll('button').forEach(function(x, i){ x.setAttribute('aria-pressed', i === pc); }); render(); }; rb.appendChild(b); });
+
+/* The two low strings under the chords he already plays.
+   The open low A and low B are the free part of an 8-string: no finger, no shift,
+   and under the right chord they put a real bass note under a shape he knows. */
+var OPENCH = [
+  ["E",  [-1,0,0,2,2,1,0,0], ["","5","R","5","R","3","5","R"], "The open low B is E's 5th: the chord over a bass a fourth below its own open string."],
+  ["Em", [-1,0,0,2,2,0,0,0], ["","5","R","5","R","♭3","5","R"], ""],
+  ["E7", [-1,0,0,2,0,1,0,0], ["","5","R","5","♭7","3","5","R"], ""],
+  ["A",  [0,-1,-1,0,2,2,2,0], ["R","","","R","5","R","3","5"], "The open low A is A's own root, a full octave under the fifth string. Nothing on a six-string gets near it."],
+  ["Am", [0,-1,-1,0,2,2,1,0], ["R","","","R","5","R","♭3","5"], ""],
+  ["A7", [0,-1,-1,0,2,0,2,0], ["R","","","R","5","♭7","3","5"], ""],
+  ["Am7",[0,-1,-1,0,2,0,1,0], ["R","","","R","5","♭7","♭3","5"], ""],
+  ["D",  [0,-1,-1,-1,0,2,3,2], ["5","","","","R","5","R","3"], "The open low A under D is its 5th, two octaves below the chord. His own find: E minor in first position has the same note sitting there."],
+  ["Dm", [0,-1,-1,-1,0,2,3,1], ["5","","","","R","5","R","♭3"], ""],
+  ["D7", [0,-1,-1,-1,0,2,1,2], ["5","","","","R","5","♭7","3"], ""],
+  ["G/B",[-1,0,3,2,0,0,0,3], ["","3","R","3","5","R","3","R"], "G has no low G to reach, but the open low B puts its third right at the bottom: the first inversion, and the top of a descending bass."],
+  ["Cmaj7",[-1,1,-1,3,2,0,0,0], ["","R","","R","3","5","7","3"], "C does have a low C: the 1st fret of the low B string. Index there, ring and middle where they always go, and the open B string makes it a major seventh."],
+  ["B7", [-1,0,-1,2,1,2,0,2], ["","R","","R","3","♭7","R","5"], "Every B chord gets its root free on the open 7th string."],
+  ["Bm", [-1,0,-1,2,4,4,3,2], ["","R","","R","5","R","♭3","5"], ""]
+];
+var PEDAL = [
+  ["C","the 6th","a soft C6 — fine","the 7th","Cmaj7 in the bass — only where you want it"],
+  ["C♯","the ♭6th","leave it","the ♭7th","leave it"],
+  ["D","the 5th","D over its 5th — good","the 6th","a Bm7 colour — good"],
+  ["E♭","the 5th","E♭ over its 5th — good","the ♯5th","leave it"],
+  ["E","the 4th","sus4 in the bass — only passing","the 5th","E over its 5th — very good"],
+  ["F","the 3rd","F/A, first inversion — good","the 4th","leave it"],
+  ["F♯","the 3rd","F♯m/A gives A6 — careful","the 4th","sus in the bass — passing"],
+  ["G","the 9th","a pedal, open and airy","the 3rd","G/B — very good"],
+  ["A♭","the ♭9th","leave it","the 9th","a pedal — careful"],
+  ["A","the root","the deepest root you have — best of all","the 9th","a pedal, airy"],
+  ["B♭","the 7th","leave it","the root","the deepest root — very good"],
+  ["B","the ♭7th","B7 in the bass — good","the root","the deepest root — best of all"]
+];
+function opens(){
+  var out = '<h2>The open low A and the low B under a chord</h2>'
+    + '<p class="blurb">These two notes cost nothing: no finger, no shift. What they are worth depends on the chord '
+    + 'over them. The 8th string sounds A, a fourth under the low E; the 7th sounds B, a whole step above it.</p>'
+    + '<table class="pedal"><tr><th>Chord</th><th>Open low A is</th><th></th><th>Open low B is</th><th></th></tr>';
+  PEDAL.forEach(function(r){
+    out += '<tr><td>' + r[0] + '</td><td>' + r[1] + '</td><td>' + r[2] + '</td><td>' + r[3] + '</td><td>' + r[4] + '</td></tr>';
+  });
+  out += '</table>';
+  out += '<h2>Chords you already play, with a low string under them</h2>'
+    + '<p class="blurb">The same shapes, the same fingers. Only the bass is new.</p><div class="row">';
+  OPENCH.forEach(function(c){
+    var nts = c[1].map(function(f,i){ return f<0?null:NAMES[(OPEN[i]+f)%12]; }).filter(Boolean).join(' ');
+    out += '<div class="card"><div class="nm">' + c[0] + '</div>' + svg(c[1], c[2])
+         + '<div class="notes">' + nts + '</div>'
+         + '<button type="button" data-fr="' + c[1].join(',') + '">&#9654; hear</button></div>';
+  });
+  out += '</div>';
+  out += '<p class="blurb">A barre straight across all eight at one fret is not a mess: the two low strings add the '
+       + 'ninth and the fifth under the usual shape, so it comes out a ninth suspended chord with its root on the '
+       + '8th string. At the 5th fret that is D9sus4.</p>';
+  document.getElementById('opens').innerHTML = out;
+}
+opens();
+document.getElementById('opens').addEventListener('click', function(e){
+  var b = e.target.closest('button[data-fr]'); if (!b) return;
+  AC = AC || new (window.AudioContext || window.webkitAudioContext)(); if (AC.state === 'suspended') AC.resume();
+  var fr = b.getAttribute('data-fr').split(',').map(Number), t = AC.currentTime + 0.02, k = 0;
+  fr.forEach(function(f, i){ if (f >= 0) { pluck(OPEN[i] + f, t + k * 0.06, 2.4); k++; } });
+});
+
 render();
 </script>
 </body></html>

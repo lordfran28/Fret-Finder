@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Scales on 8 strings · Fret Finder</title>
+<link rel="stylesheet" href="../assets/shelf.css">
+<style>
+body{margin:0;color:var(--ink)}
+main{max-width:920px;margin:0 auto;padding:8px 16px 60px}
+h1{font:400 2.2rem/1.1 var(--display);margin:12px 0 6px}
+.lede{color:var(--muted);max-width:62ch;margin:0 0 16px;line-height:1.55}
+.roots{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 20px;align-items:center}
+.roots span{color:var(--muted);font-style:italic;margin-right:6px}
+.roots button{font:400 1rem var(--body);padding:5px 10px;border:1px solid var(--line);border-radius:999px;background:var(--surface);color:var(--ink);cursor:pointer}
+.roots button[aria-pressed=true]{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+h2{font:400 1.5rem/1.2 var(--display);margin:34px 0 2px}
+.blurb{color:var(--muted);margin:2px 0 8px;max-width:58ch;line-height:1.5}
+.row{display:flex;flex-wrap:wrap;gap:16px;align-items:flex-start}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:10px 12px 8px;box-shadow:0 1px 2px rgba(60,30,10,.08)}
+.card .cap{font:italic 400 .9rem var(--display);color:var(--muted);margin:0 0 4px}
+.card .nts{color:var(--muted);font-size:.82rem;margin-top:3px;max-width:17em;line-height:1.4}
+.card button{font:400 .95rem var(--body);margin-top:6px;background:none;border:1px solid var(--line);border-radius:999px;padding:3px 10px;color:var(--accent);cursor:pointer}
+.wide{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin:10px 0 0;overflow-x:auto}
+svg.dg{display:block;width:154px;height:auto}
+svg.low{display:block;width:540px;max-width:none;height:auto}
+.dg line,.low line{stroke:var(--ink);fill:none;stroke-width:1}
+.dg .slo{stroke-width:2}
+.dg .nut,.low .nut{stroke-width:3.4}
+.dg .dot,.low .dot{fill:var(--ink)}
+.dg .root,.low .root{fill:var(--accent)}
+.dg .op,.low .op{fill:none;stroke:var(--ink);stroke-width:1.4}
+.dg .num{font:600 9px var(--body);fill:var(--surface);text-anchor:middle}
+.dg .num.onopen{fill:var(--ink);font-size:8.5px}
+.dg .fno{font:400 27px var(--display);fill:var(--ink)}
+.low .lab{font:600 11px var(--body);fill:var(--surface);text-anchor:middle}
+.low .lab.onopen{fill:var(--ink)}
+.low .mk{font:400 10px var(--body);fill:var(--muted);text-anchor:middle}
+.low .sn{font:400 13px var(--display);fill:var(--muted);text-anchor:middle}
+.note{color:var(--muted);max-width:60ch;line-height:1.55;margin:10px 0 0}
+.foot{margin-top:46px;color:var(--muted);font-size:.9rem;max-width:62ch;line-height:1.5}
+</style></head>
+<body>
+<header class="ff-shelf"><a href="./">&larr; Chords on 8 strings</a><span class="ff-mark">8 strings</span></header>
+<main>
+<h1>Scales on 8 strings</h1>
+<p class="lede">The 8th string and the 7th are a whole step apart, not a fourth, so the scale shapes you know from six
+strings break at the bottom. Every scale here is drawn twice, once starting on the low A and once on the low B, with
+the dots numbered in the order you play them and the root in colour. First, though, the two low strings on their own,
+fret by fret, because that is where the fourths stop.</p>
+<div class="roots" id="roots"><span>Root</span></div>
+<div id="twolow"></div>
+<div id="chart"></div>
+<p class="foot">Shapes found by rule: start on the root, climb two octaves, three notes a string at most, and the hand
+holds a window of five frets. Where the scale has to move up the neck to carry on, the shape takes the shift and the
+fret number beside it is the lowest fret in the picture.</p>
+</main>
+<script>
+var OPEN = [33, 35, 40, 45, 50, 55, 59, 64];              /* A1 B1 E2 A2 D3 G3 B3 E4 */
+var SHARPS = ["C","C♯","D","D♯","E","F","F♯","G","G♯","A","A♯","B"];
+var FLATS  = ["C","D♭","D","E♭","E","F","G♭","G","A♭","A","B♭","B"];
+var SCALES = [
+ ["Major", [0,2,4,5,7,9,11], ["R","2","3","4","5","6","7"],
+  "The plain major scale. Everything else here is this one bent out of shape."],
+ ["Natural minor", [0,2,3,5,7,8,10], ["R","2","♭3","4","5","♭6","♭7"],
+  "The minor you sing without thinking: the major with a flat third, sixth and seventh."],
+ ["Harmonic minor", [0,2,3,5,7,8,11], ["R","2","♭3","4","5","♭6","7"],
+  "Natural minor with the seventh put back up, so the dominant turns major. The step and a half between the sixth and the seventh is the whole sound of it."],
+ ["Melodic minor", [0,2,3,5,7,9,11], ["R","2","♭3","4","5","6","7"],
+  "A major scale with a flat third. Over a minor chord that is going somewhere it is smoother than harmonic minor."],
+ ["Dorian", [0,2,3,5,7,9,10], ["R","2","♭3","4","5","6","♭7"],
+  "Minor with a bright sixth: the minor of most jazz and most bossa."],
+ ["Mixolydian", [0,2,4,5,7,9,10], ["R","2","3","4","5","6","♭7"],
+  "Major with a flat seventh, which is the scale of a plain dominant seventh chord."],
+ ["Phrygian", [0,1,3,5,7,8,10], ["R","♭2","♭3","4","5","♭6","♭7"],
+  "Minor with a flat second. Spanish the moment you lean on the chord a half step above the root."],
+ ["Lydian", [0,2,4,6,7,9,11], ["R","2","3","♯4","5","6","7"],
+  "Major with a raised fourth: for a major seventh chord that is not the key's own."],
+ ["Major pentatonic", [0,2,4,7,9], ["R","2","3","5","6"],
+  "The major scale with its two half steps taken out, so nothing in it can clash."],
+ ["Minor pentatonic", [0,3,5,7,10], ["R","♭3","4","5","♭7"],
+  "Five notes, no half steps, and it sits over almost any minor or dominant chord."],
+ ["Blues", [0,3,5,6,7,10], ["R","♭3","4","♭5","5","♭7"],
+  "Minor pentatonic with the flat fifth passing through, going up or coming down."]
+];
+var root = 9;                                              /* A, the open 8th string */
+
+function names(){ return (root===1||root===3||root===5||root===8||root===10) ? FLATS : SHARPS; }
+function nm(pc){ return names()[((pc%12)+12)%12]; }
+
+/* a position shape: up two octaves from the root on one string */
+function shape(ivs, start, span, per){
+  span = span || 4; per = per || 3;
+  var f0 = ((root - OPEN[start]) % 12 + 12) % 12;
+  var lo = f0, hi = f0 + span, base = OPEN[start] + f0;
+  var want = ivs.length * 2 + 1, seq = [], s = start, on = 0, step = 0, midi = base, guard = 0;
+  while (seq.length < want && s < OPEN.length && guard++ < 200){
+    var fr = midi - OPEN[s];
+    if (fr >= lo && fr <= hi && on < per){
+      seq.push([s, fr, step % ivs.length]);
+      on++; step++;
+      midi = base + ivs[step % ivs.length] + 12 * Math.floor(step / ivs.length);
+      continue;
+    }
+    s++; on = 0;
+    if (s < OPEN.length){
+      var nf = midi - OPEN[s];
+      if (nf > hi){ lo = nf; hi = lo + span; }
+      else if (nf < lo - 1){ lo = Math.max(0, nf); hi = lo + span; }
+    }
+  }
+  return seq.length > ivs.length ? seq : null;
+}
+
+function diagram(seq){
+  var fr = seq.map(function(p){ return p[1]; });
+  var pos = fr.filter(function(f){ return f > 0; });
+  var lo = pos.length ? Math.min.apply(null, pos) : 1, hi = Math.max.apply(null, fr);
+  var top = (hi <= 5) ? 1 : lo, rows = Math.max(4, hi - top + 1);
+  var x0 = 36, y0 = 30, sx = 13, sy = 25, W = x0 + 7*sx + 14, H = y0 + sy*rows + 22, g = '';
+  g += '<text class="fno" x="2" y="' + (y0 + sy*0.86) + '">' + top + '</text>';
+  for (var i = 0; i < 8; i++)
+    g += '<line class="' + (i < 2 ? 'slo' : 'st') + '" x1="' + (x0+i*sx) + '" y1="' + y0 + '" x2="' + (x0+i*sx) + '" y2="' + (y0+sy*rows) + '"/>';
+  for (var k = 0; k <= rows; k++)
+    g += '<line class="' + (k === 0 && top === 1 ? 'nut' : 'fr') + '" x1="' + x0 + '" y1="' + (y0+k*sy) + '" x2="' + (x0+7*sx) + '" y2="' + (y0+k*sy) + '"/>';
+  seq.forEach(function(p, n){
+    var x = x0 + p[0]*sx;
+    if (p[1] === 0){
+      g += '<circle class="op" cx="' + x + '" cy="' + (y0-11) + '" r="6"/>';
+      g += '<text class="num onopen" x="' + x + '" y="' + (y0-8) + '">' + (n+1) + '</text>';
+    } else {
+      var y = y0 + (p[1]-top+0.5)*sy;
+      g += '<circle class="' + (p[2] === 0 ? 'root' : 'dot') + '" cx="' + x + '" cy="' + y + '" r="8"/>';
+      g += '<text class="num" x="' + x + '" y="' + (y+3.3) + '">' + (n+1) + '</text>';
+    }
+  });
+  return '<svg class="dg" viewBox="0 0 ' + W + ' ' + H + '" xmlns="http://www.w3.org/2000/svg">' + g + '</svg>';
+}
+
+function lowmap(ivs, degs){
+  var deg = {}; ivs.forEach(function(iv, k){ deg[((root+iv)%12+12)%12] = degs[k]; });
+  var x0 = 52, y0 = 24, sx = 38, sy = 36, n = 12;
+  var W = x0 + n*sx + 14, H = y0 + sy*2 + 26, g = '';
+  for (var k = 0; k <= n; k++){
+    g += '<line class="' + (k === 0 ? 'nut' : 'fr') + '" x1="' + (x0+k*sx) + '" y1="' + y0 + '" x2="' + (x0+k*sx) + '" y2="' + (y0+sy*2) + '"/>';
+    if (k) g += '<text class="mk" x="' + (x0+(k-0.5)*sx) + '" y="' + (y0+sy*2+16) + '">' + k + '</text>';
+  }
+  for (var r = 0; r < 3; r++)
+    g += '<line class="st" x1="' + x0 + '" y1="' + (y0+r*sy) + '" x2="' + (x0+n*sx) + '" y2="' + (y0+r*sy) + '"/>';
+  [1, 0].forEach(function(s, r){
+    g += '<text class="sn" x="12" y="' + (y0+r*sy+sy*0.5+4) + '">' + (s ? 'B' : 'A') + '</text>';
+    for (var f = 0; f <= n; f++){
+      var pc = (OPEN[s]+f) % 12;
+      if (!(pc in deg)) continue;
+      var y = y0 + r*sy + sy*0.5;
+      if (f === 0){
+        g += '<circle class="op" cx="' + (x0-16) + '" cy="' + y + '" r="10"/>';
+        g += '<text class="lab onopen" x="' + (x0-16) + '" y="' + (y+3.6) + '">' + deg[pc] + '</text>';
+      } else {
+        var x = x0 + (f-0.5)*sx;
+        g += '<circle class="' + (deg[pc] === 'R' ? 'root' : 'dot') + '" cx="' + x + '" cy="' + y + '" r="11"/>';
+        g += '<text class="lab" x="' + x + '" y="' + (y+3.6) + '">' + deg[pc] + '</text>';
+      }
+    }
+  });
+  return '<svg class="low" viewBox="0 0 ' + W + ' ' + H + '" xmlns="http://www.w3.org/2000/svg">' + g + '</svg>';
+}
+
+/* a soft plucked run, so the shape can be heard */
+var AC = null;
+function play(seq){
+  try {
+    AC = AC || new (window.AudioContext || window.webkitAudioContext)();
+    if (AC.state === 'suspended') AC.resume();
+    var t0 = AC.currentTime + 0.03;
+    seq.forEach(function(p, i){
+      var m = OPEN[p[0]] + p[1], hz = 440 * Math.pow(2, (m-69)/12), sr = AC.sampleRate;
+      var len = Math.floor(sr * 1.1), buf = AC.createBuffer(1, len, sr), d = buf.getChannelData(0);
+      var P = Math.round(sr/hz), ring = new Float32Array(P), j, idx = 0, prev = 0;
+      for (j = 0; j < P; j++) ring[j] = Math.random()*2 - 1;
+      for (var q = 0; q < len; q++){
+        var cur = ring[idx], nx = ring[(idx+1)%P], v = 0.4985*(cur+nx);
+        ring[idx] = v; idx = (idx+1)%P; prev = prev*0.25 + v*0.75; d[q] = prev;
+      }
+      var src = AC.createBufferSource(), g = AC.createGain();
+      src.buffer = buf; g.gain.value = 0.2; src.connect(g); g.connect(AC.destination);
+      src.start(t0 + i*0.17);
+    });
+  } catch (e) { /* no sound here */ }
+}
+
+var MADE = [];
+function render(){
+  var r = nm(root);
+  document.getElementById('twolow').innerHTML =
+    '<h2>' + r + ' on the two low strings</h2>' +
+    '<p class="blurb">The low A and the low B are a whole step apart, so every note on the A string turns up two frets'
+    + ' lower on the B string. That is why a shape slid down from the 6th string lands wrong here: between these two,'
+    + ' move across by two frets, not by five.</p>'
+    + '<div class="wide">' + lowmap(SCALES[0][1], SCALES[0][2]) + '</div>'
+    + '<p class="note">Drawn with the major scale. The coloured dots are the root.</p>';
+
+  MADE = [];
+  var out = '';
+  SCALES.forEach(function(sc, si){
+    var title = sc[0], ivs = sc[1], degs = sc[2], blurb = sc[3];
+    var nts = ivs.map(function(iv){ return nm(root+iv); }).join(' ');
+    out += '<h2>' + r + ' ' + title.toLowerCase() + '</h2>';
+    out += '<p class="blurb">' + blurb + '<br>' + nts + '</p><div class="row">';
+    [0, 1].forEach(function(st){
+      var seq = shape(ivs, st);
+      if (!seq) return;
+      var id = MADE.length; MADE.push(seq);
+      out += '<div class="card"><p class="cap">From the ' + (st ? 'low B' : 'low A') + ' string</p>'
+          + diagram(seq)
+          + '<div class="nts">' + seq.map(function(p){ return nm(OPEN[p[0]]+p[1]); }).join(' ') + '</div>'
+          + '<button type="button" data-seq="' + id + '">&#9654; hear</button></div>';
+    });
+    out += '</div>';
+  });
+  document.getElementById('chart').innerHTML = out;
+}
+
+(function(){
+  var box = document.getElementById('roots');
+  for (var pc = 0; pc < 12; pc++){
+    var b = document.createElement('button');
+    b.type = 'button'; b.textContent = SHARPS[pc] === FLATS[pc] ? SHARPS[pc] : SHARPS[pc] + '/' + FLATS[pc];
+    b.setAttribute('data-pc', pc);
+    box.appendChild(b);
+  }
+  box.addEventListener('click', function(e){
+    var b = e.target.closest('button'); if (!b) return;
+    root = +b.getAttribute('data-pc');
+    [].forEach.call(box.querySelectorAll('button'), function(x){ x.setAttribute('aria-pressed', String(+x.getAttribute('data-pc') === root)); });
+    render();
+  });
+  document.getElementById('chart').addEventListener('click', function(e){
+    var b = e.target.closest('button[data-seq]'); if (!b) return;
+    play(MADE[+b.getAttribute('data-seq')]);
+  });
+  [].forEach.call(box.querySelectorAll('button'), function(x){ x.setAttribute('aria-pressed', String(+x.getAttribute('data-pc') === root)); });
+  render();
+})();
+</script>
+</body></html>
