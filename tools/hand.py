@@ -44,8 +44,9 @@ def fingers(f):
 
 
 def reach(lo):
-    """Frets the hand spans there: four below the 5th fret, five from the 7th up."""
-    return 4 if lo >= 7 else 3
+    """How many frets apart the hand can hold there, as the owner's own rule puts it:
+    four frets below the 5th fret, five from there up, where the frets are narrower."""
+    return 4 if lo >= 5 else 3
 
 
 def trouble(f):
