@@ -98,7 +98,10 @@ def mend(f):
 # and is never touched. `replaced` is the record of what each bar used to hold, and
 # `studio` the record of what a revision checked: both are history and stay as written.
 GRIP_KEYS = {'f', 'fs', 'pf', 'nf', 'grips', 'low'}
-SKIP_KEYS = {'replaced', 'studio', 'items', 'hits', 'seq', 'thumb', 'mel'}
+SKIP_KEYS = {'replaced', 'studio', 'items', 'hits', 'seq', 'thumb', 'mel',
+             # the arrangement and the path printed under it are only ever changed by a
+             # pass that also rebuilds the track, so that what he hears still matches
+             'tracks', 'play'}
 
 
 def _grip(v):
