@@ -115,6 +115,8 @@ svg circle.lit { fill: var(--land) !important; stroke: var(--land); stroke-width
 svg .bdot { fill: transparent; }
 svg .bar { fill: var(--ink); }
 svg .rdot { fill: var(--accent); }
+svg circle.mvdot { fill: none; stroke: var(--accent); stroke-width: 2px; }
+svg text.mvn { fill: var(--accent); font-weight: 800; }
 svg .rnum { fill: var(--accent-ink); font-family: var(--body); font-size: 9.5px; font-weight: 700; text-anchor: middle; pointer-events: none; }
 svg .rdot.on { fill: var(--ink); }
 .step.is-run.on { background: var(--accent-soft); }
@@ -672,8 +674,26 @@ const SRC = {"record": {"name": "Johnny Hartman, It Was Almost Like a Song (Once
     const rows = Math.max(4, maxF - start + 1);
     return { start, rows };
   }
-  function chordSVG(f, name) {
-    const played = f.filter(x => x > 0);
+
+  /* A run of one or two bass notes under a chord that is still ringing is not a run: it
+     belongs in that chord's grip. Nothing here changes what sounds - only what is drawn. */
+  function foldBass(steps, it) {
+    var NS = (typeof NSTR === 'number') ? NSTR : 6;
+    var raw = it[1] || [];
+    var ns = raw.filter(function (p) {
+      return Array.isArray(p) && p.length === 2 && typeof p[0] === 'number' && typeof p[1] === 'number';
+    });
+    if (!ns.length || ns.length !== raw.length || ns.length > 2) return false;
+    if (!ns.every(function (p) { return p[0] >= NS - 2; })) return false;
+    var last = steps[steps.length - 1];
+    if (!last || last.k !== 'chord' || !last.f) return false;
+    if (!ns.every(function (p) { var i = NS - p[0]; return i >= 0 && i < last.f.length; })) return false;
+    last.mv = (last.mv || []).concat(ns.map(function (p) { return { s: p[0], f: p[1] }; }));
+    return true;
+  }
+  function chordSVG(f, name, mv) {
+    mv = mv || [];
+    const played = f.filter(x => x > 0).concat(mv.map(p => p.f).filter(x => x > 0));
     const { start, rows } = frame(played.length ? Math.min(...played) : 1, played.length ? Math.max(...played) : 1);
     const SW = 14, FH = 16, L = 12, T = 17, W = L + (NSTR - 1) * SW + 48, H = T + rows * FH + 17;
     const r = rootPc(name); let g = '';
@@ -693,6 +713,12 @@ const SRC = {"record": {"name": "Johnny Hartman, It Was Almost Like a Song (Once
         else g += `<circle class="bdot" data-s="${NSTR - i}" cx="${cx}" cy="${T + (x - start + 0.5) * FH}" r="5.4"/>`;
       }
       if (iv !== null) g += `<text class="deg" x="${cx}" y="${H - 4}">${degLabel(iv, name)}</text>`;
+    });
+    mv.forEach(p => {
+      const i = f.length - p.s, cx2 = L + i * SW;
+      const cy2 = p.f === 0 ? T - 9 : T + (p.f - start + 0.5) * FH;
+      g += `<circle class="mvdot" data-mark="${p.mark || ''}" cx="${cx2}" cy="${cy2}" r="6"/>`;
+      if (mv.length > 1) g += `<text class="rnum mvn" x="${cx2}" y="${cy2 + 3.3}">${p.n}</text>`;
     });
     return `<svg class="dg" viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(disp(name))}, ${fretStr(f)}">${g}</svg>`;
   }
@@ -791,8 +817,11 @@ const SRC = {"record": {"name": "Johnny Hartman, It Was Almost Like a Song (Once
       if (st.k === 'chord') {
         const cls = st.tag === 'PASS' ? ' is-pass' : st.tag === 'LAND' ? ' is-land' : st.tag === 'PEAK' ? ' is-peak' : '';
         const tag = st.tag === 'PASS' ? 'passing' : st.tag === 'LAND' ? 'lands on' : st.tag === 'PEAK' ? 'the heart' : st.tag === 'BASS' ? 'bass note' : st.tag === 'TREM' ? 'tremolo' : st.tag === 'HARM' ? 'touch, don’t press' : '';
-        html.push(`<div class="step${cls}" data-mark="${mk}-${col}"><span class="tag">${tag}</span><span class="sn">${esc(disp(st.name))}</span>${chordSVG(st.f, st.name)}<span class="sub">${fretStr(st.f)}</span></div>`);
-        col++;
+        const mvp = (st.mv || []).map((p, k) => ({ s: p.s, f: p.f, n: k + 1, mark: `${mk}-${col + 1 + k}` }));
+        const marks2 = [`${mk}-${col}`].concat(mvp.map(p => p.mark)).join(' ');
+        const bassTxt = mvp.length ? ' · bass ' + mvp.map(p => nn(runMidi(p.s, p.f))).join(' ') : '';
+        html.push(`<div class="step${cls}" data-mark="${marks2}"><span class="tag">${tag}</span><span class="sn">${esc(disp(st.name))}</span>${chordSVG(st.f, st.name, mvp)}<span class="sub">${fretStr(st.f)}${bassTxt}</span></div>`);
+        col += 1 + mvp.length;
       } else {
         const baseN = n, firstCol = col;
         const all = st.k === 'run'
@@ -1077,7 +1106,7 @@ const SRC = {"record": {"name": "Johnny Hartman, It Was Almost Like a Song (Once
         const ov = (it[0] === 'R' || it[0] === 'P') ? (it[3] || lastC) : '';
         steps.push({ k: 'chord', name: ov ? spellOver(low, ov).replace('♭', 'b').replace('♯', '#') : NOTE_NAMES[low % 12], f, beats: 0, tag: 'BASS' }); pendingX = null;
       }
-      if (it[0] === 'R') steps.push({ k: 'run', notes: it[1], beats: it[2], over: it[3] || lastC || '' });
+      if (it[0] === 'R') { const __rs = { k: 'run', notes: it[1], beats: it[2], over: it[3] || lastC || '' }; if (!foldBass(steps, it)) steps.push(__rs); }
       if (it[0] === 'P') steps.push({ k: 'pairs', pairs: it[1], beats: it[2], over: it[3] || lastC || '' });
     });
     return steps;
