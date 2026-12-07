@@ -20,6 +20,7 @@
     ".step.ff-alt .sn{color:var(--accent,#a0281e)}",
     ".ffg-why{display:block;max-width:12em;margin:1px auto 0;font:italic 11px/1.25 var(--serif,Georgia,serif);color:var(--muted,#777);text-align:center}",
     ".ffg-why.low{font-style:normal;font-weight:700;color:var(--accent,#a0281e)}",
+    ".ffg-why.was{font-style:normal;color:var(--ink,#333)}",
     ".step.ff-low{box-shadow:0 0 0 2px var(--accent,#a0281e) inset}"
   ].join("\n");
 
@@ -30,6 +31,14 @@
     return f.length === NSTR && f.some(function (x) { return x >= 0; }) ? { name: m[1], f: f } : null;
   }
   var plain = function (n) { return String(n).replace(/♭/g, "b").replace(/♯/g, "#"); };
+  /* a grip the page recorded for six strings, read on an eight-string page: the two low
+     strings are simply not in it. Without this the shape is drawn two strings out of
+     place. */
+  function pad(f) {
+    if (!f || f.length === NSTR) return f;
+    if (f.length < NSTR) { var a = []; for (var i = f.length; i < NSTR; i++) a.push(-1); return a.concat(f); }
+    return f.slice(f.length - NSTR);
+  }
   var disp = function (n) {
     return String(n).replace(/^([A-G])b/, "$1♭").replace(/^([A-G])#/, "$1♯").replace(/\/([A-G])b/, "/$1♭").replace(/\/([A-G])#/, "/$1♯")
       .replace(/b9/g, "♭9").replace(/b13/g, "♭13").replace(/b5/g, "♭5").replace(/#5/g, "♯5").replace(/#9/g, "♯9").replace(/#11/g, "♯11");
@@ -53,6 +62,65 @@
     return f.map(function (x) { return x < 0 ? "x" : String(x); }).join(big ? " " : "");
   };
   var pos = function (f) { var p = f.filter(function (x) { return x > 0; }); return p.length ? Math.min.apply(null, p) : 0; };
+  /* How many fingers a grip really needs, and whether a hand can hold it.
+     The frets in use take finger 1, 2, 3, 4 lowest first. At one fret a finger may lie
+     across several strings, but only across strings that are silent or stopped further
+     up the neck: a string it crossed lower down would sound from under the finger
+     instead. Barring is a choice, not a must. The first finger lies right across the
+     neck - that is how the index takes the 8th string with the chord above it - while
+     the others reach about four strings. (6 December 2026: the old count called every
+     pressed string a finger and threw out any barre that crossed a silent string, so
+     the arrows never offered the shapes that use the two low strings.) */
+  function fingersOf(f) {
+    var pressed = [];
+    f.forEach(function (x, i) { if (x > 0) pressed.push([i, x]); });
+    if (!pressed.length) return 0;
+    var frets = [];
+    pressed.forEach(function (p) { if (frets.indexOf(p[1]) < 0) frets.push(p[1]); });
+    frets.sort(function (a, b) { return a - b; });
+    var n = 0;
+    frets.forEach(function (fr) {
+      var idx = pressed.filter(function (p) { return p[1] === fr; }).map(function (p) { return p[0]; });
+      var wide = fr === frets[0], i = 0;
+      while (i < idx.length) {
+        var j = i;
+        while (j + 1 < idx.length) {
+          var a = idx[j], b = idx[j + 1], can = true;
+          for (var k = a + 1; k < b; k++) if (!(f[k] < 0 || f[k] > fr)) { can = false; break; }
+          if (!can || (!wide && b - idx[i] > 3)) break;
+          j++;
+        }
+        n++; i = j + 1;
+      }
+    });
+    return n;
+  }
+  /* How contorted a shape is: a finger lying across strings with a string stopped
+     higher up inside its span is an arch - the next finger has to come down over it.
+     Once is ordinary; twice, or an arch under a finger that is not the first, is the
+     kind of shape he cannot actually get his hand into, so it goes last in the list. */
+  function arches(f) {
+    var pressed = [];
+    f.forEach(function (x, i) { if (x > 0) pressed.push([i, x]); });
+    if (!pressed.length) return 0;
+    var frets = [];
+    pressed.forEach(function (p) { if (frets.indexOf(p[1]) < 0) frets.push(p[1]); });
+    frets.sort(function (a, b) { return a - b; });
+    var n = 0;
+    frets.forEach(function (fr) {
+      var idx = pressed.filter(function (p) { return p[1] === fr; }).map(function (p) { return p[0]; });
+      if (idx.length < 2) return;
+      for (var j = 0; j + 1 < idx.length; j++)
+        for (var k = idx[j] + 1; k < idx[j + 1]; k++)
+          if (f[k] > fr) n += (fr === frets[0] ? 1 : 2);
+    });
+    return n;
+  }
+  function holdable(f) {
+    var fr = f.filter(function (x) { return x > 0; });
+    if (fr.length && Math.max.apply(null, fr) - Math.min.apply(null, fr) > (Math.min.apply(null, fr) >= 7 ? 4 : 3)) return false;
+    return fingersOf(f) <= 4;
+  }
   function ordinal(n) { var s = ["th", "st", "nd", "rd"], v = n % 100; return n + (s[(v - 20) % 10] || s[v] || s[0]); }
   /* what each string is called, worked out from the tuning, so an 8-string
      page says "low A" and "low B" where a six-string says "low E" */
@@ -69,6 +137,14 @@
     if (!p) return "Open position";
     var fr = top > p ? ordinal(p) + "–" + ordinal(top) + " fret" : ordinal(p) + " fret";
     return "Bass on the " + SNAME[lo] + " string, " + fr + (opens ? ", with open strings" : "");
+  }
+  function describeDeep(f, f0) {
+    var a = notes(f).filter(function (m) { return m !== null; });
+    var b = notes(f0).filter(function (m) { return m !== null; });
+    var oct = Math.round((Math.min.apply(null, b) - Math.min.apply(null, a)) / 12);
+    var lo = f.findIndex(function (x) { return x >= 0; });
+    return "The whole chord down here, bass " + (oct === 1 ? "an octave" : oct + " octaves")
+      + " lower on the " + SNAME[lo] + " string" + (pos(f) ? ", " + ordinal(pos(f)) + " fret" : ", open");
   }
 
   /* the diagram, drawn the way the arrangement pages draw theirs */
@@ -136,7 +212,9 @@
     function check(f) {
       var ns = notes(f), on = [];
       ns.forEach(function (m, i) { if (m !== null) on.push(i); });
-      if (on.length < Math.max(3, Math.min(cnt, 4) - 1) || on.length > Math.min(6, cnt + 1)) return;
+      var low8 = EXTRA && on[0] < EXTRA;                // bass down on the 7th or 8th string
+      if (on.length < Math.max(3, Math.min(cnt, 4) - 1)
+          || on.length > (low8 ? NSTR : Math.min(6, cnt + 1))) return;
       var got = {}; ns.forEach(function (m) { if (m !== null) got[m % 12] = 1; });
       if (Object.keys(got).length !== npc) return;
       var low = Math.min.apply(null, ns.filter(function (m) { return m !== null; }));
@@ -156,32 +234,40 @@
       var openHi = f.some(function (x, i) { return x === 0 && i >= EXTRA; });
       if (openHi && !opens0 && hi > 4) return;
       if (hi - lo > (lo >= 7 ? 4 : 3)) return;
-      var fingers = fr.length;
-      if (fingers > 4) {
-        var at = []; f.forEach(function (x, i) { if (x === lo) at.push(i); });
-        var a = at[0], b = at[at.length - 1], ok = at.length >= 2;
-        for (var k = a; ok && k <= b; k++) if (f[k] < lo) ok = false;
-        if (!ok || fr.length - at.length + 1 > 4) return;
-      }
+      if (fingersOf(f) > 4) return;
       if (fstr(f) === fstr(f0)) return;
       var p = lo, d = near.reduce(function (s, q) { return s + q[1] * Math.abs(p - q[0]); }, 0);
       var topN = Math.max.apply(null, ns.filter(function (m) { return m !== null; }));
       // a grip that reaches the extra low strings is worth seeing, so it is
       // not pushed down the list the way an ordinary open-string grip is
       var deep = EXTRA && on[0] < EXTRA;
+      // the chord held with its own bass an octave further down, on a string a
+      // six-string guitar has not got. That is the whole point of the instrument, so
+      // it keeps a place in the arrows however far from the hand's own position it is.
+      var deeper = deep && low < Math.min.apply(null, have);
       var score = d - 0.35 * on.length + (topN === top0 ? -0.6 : 0) + (openHi ? 0.8 : 0)
-        + (inner ? 0.4 : 0) + 0.15 * (hi - lo) + (deep ? -1.1 : 0);
-      out.push({ f: f, score: score, p: p });
+        + (inner ? 0.4 : 0) + 0.15 * (hi - lo) + (deep ? -1.1 : 0)
+        + 0.9 * arches(f) + 0.3 * fingersOf(f);
+      out.push({ f: f, score: score, p: p, deeper: deeper, low: low });
     }
     out.sort(function (a, b) { return a.score - b.score; });
-    var keep = [];
+    var keep = [], lim = EXTRA ? 9 : 7;
+    // first the deepest chord of all: the same chord with its bass at the bottom of
+    // the instrument, lowest first. Then the rest by score.
+    if (EXTRA) {
+      var dd = out.filter(function (o) { return o.deeper; });
+      dd.sort(function (a, b) { return a.low - b.low || a.score - b.score; });
+      dd = dd.filter(function (o) { return arches(o.f) <= 2; });
+      dd.slice(0, 2).forEach(function (o) { keep.push(o); });
+    }
     out.forEach(function (o) {
-      if (keep.length >= (EXTRA ? 9 : 7)) return;
+      if (keep.indexOf(o) >= 0) return;
+      if (keep.length >= lim) return;
       // one grip per hand position and string set: a near twin of one already kept adds nothing
       if (keep.some(function (k) { return Math.abs(k.p - o.p) <= 1 && k.f.map(function (x) { return x < 0; }).join() === o.f.map(function (x) { return x < 0; }).join(); })) return;
       keep.push(o);
     });
-    return keep.map(function (o) { return { name: null, f: o.f, why: describe(o.f) }; });
+    return keep.map(function (o) { return { name: null, f: o.f, why: o.deeper ? describeDeep(o.f, f0) : describe(o.f) }; });
   }
 
   /* the same grip with one of the extra low strings under it.
@@ -264,11 +350,55 @@
       if ((o.rub || []).length) return;
       var g = o.grp || "";
       if (!groups[g]) { groups[g] = []; order.push(g); }
-      groups[g].push({ name: plain(o.ch[k][0]), f: o.f[k], why: o.why || "" });
+      groups[g].push({ name: plain(o.ch[k][0]), f: pad(o.f[k]), why: o.why || "" });
     });
     // a few of each kind: other colors, stand-ins, darker chords, bass moves
     for (var r = 0; out.length < 6 && r < 6; r++) order.forEach(function (g) { if (out.length < 6 && groups[g][r]) out.push(groups[g][r]); });
     return out;
+  }
+
+  /* what used to be in this bar.
+     A chord the arrangement replaced never disappears: the page already records every
+     one of them (cp-data.replaced, bar by bar, with the grips), and this puts them
+     back under the diagram they belonged to, first in the arrows. His rule, 6 December
+     2026, after bar 24 of Я вас любил gave its last beat to a bass run and there was
+     no way to see the chord that had been there. */
+  function wasHere(step, k) {
+    var out = [];
+    if (!CP || !CP.replaced || !D || !D.tracks) return out;
+    var m = /^fs-(.+)-(\d+)-(\d+)$/.exec(step.getAttribute("data-mark") || "");
+    if (!m) return out;
+    var T = D.tracks.filter(function (t) { return (t.key || "full") === m[1]; })[0];
+    var B = T && T.bars && T.bars[+m[2]];
+    if (!B) return out;
+    var rows = CP.replaced.filter(function (r) {
+      return String(r.where || "").replace(/^Bars?\s+/, "").split(/[\u2013\u2014-]/)[0].trim() === String(B.label);
+    });
+    if (!rows.length) return out;
+    // the chords the bar holds now, in order
+    var now = [];
+    (B.items || []).forEach(function (it) {
+      if (it && (it[0] === "C" || it[0] === "K" || it[0] === "T") && it[2] && it[2].length) now.push({ name: plain(it[1]), f: it[2] });
+    });
+    rows.forEach(function (r) {
+      var old = [];
+      (r.chords || []).forEach(function (bar) { (bar || []).forEach(function (c) { if (c && c.f) old.push({ name: plain(c.c), f: pad(c.f) }); }); });
+      var why = r.title || "";
+      old.forEach(function (o, j) {
+        var here = now[k];
+        var gone = !now.some(function (c) { return c.name === o.name; });
+        // the same chord, held another way -> under its own diagram
+        if (here && here.name === o.name && j === k && fstr(o.f) !== fstr(here.f)) {
+          out.push({ name: null, f: o.f, was: 1, why: "The grip that was here before" + (why ? ": " + why : "") });
+        } else if (gone && k === 0) {
+          // a chord the bar no longer has -> under the bar's first diagram, by name
+          out.push({ name: o.name, f: o.f, was: 1, why: "The chord that was here before: " + disp(o.name) + (why ? ". " + why : "") });
+        }
+      });
+    });
+    var seen = {}, keep = [];
+    out.forEach(function (o) { var kk = (o.name || "") + fstr(o.f); if (seen[kk]) return; seen[kk] = 1; keep.push(o); });
+    return keep.slice(0, 4);
   }
 
   /* the low version of the whole progression, when the page gives one */
@@ -279,7 +409,7 @@
     var T = D.tracks.filter(function (t) { return (t.key || "full") === m[1]; })[0];
     var B = T && T.bars && T.bars[+m[2]];
     if (!B || !B.low || !B.low.grips || !B.low.grips[k]) return null;
-    return { name: plain(B.low.grips[k][0]), f: B.low.grips[k][1], why: B.low.why || "Low option: the whole progression lower on the neck", low: m[1] + ":" + B.low.g };
+    return { name: plain(B.low.grips[k][0]), f: pad(B.low.grips[k][1]), why: B.low.why || "Low option: the whole progression lower on the neck", low: m[1] + ":" + B.low.g };
   }
 
   /* a soft plucked strum, so the new grip can be heard at once */
@@ -346,8 +476,8 @@
         near.push([pos(g0.f), 0.25]);
         var nChords = step.__ffBar ? perBar[step.__ffBar] : 1;
         var lo = lowOption(step, step.__ffK);
-        list = [{ name: null, f: g0.f, why: "" }].concat(lo ? [lo] : [], lowAdds(g0.f, g0.name),
-          sameChord(g0.f, near), pageOptions(step, step.__ffK, nChords));
+        list = [{ name: null, f: g0.f, why: "" }].concat(wasHere(step, step.__ffK), lo ? [lo] : [],
+          lowAdds(g0.f, g0.name), sameChord(g0.f, near), pageOptions(step, step.__ffK, nChords));
         return list;
       }
       var box = document.createElement("div");
@@ -369,9 +499,10 @@
         step.classList.toggle("ff-alt", idx > 0);
         step.classList.toggle("ff-low", !!o.low);
         why.classList.toggle("low", !!o.low);
+        why.classList.toggle("was", !!o.was);
         if (idx > 0) step.setAttribute("data-ff-alt", "1"); else step.removeAttribute("data-ff-alt");
         num.textContent = (idx + 1) + "/" + list.length;
-        why.textContent = idx === 0 ? "" : o.low ? o.why : (o.name ? "Another chord: " + o.why : o.why);
+        why.textContent = idx === 0 ? "" : (o.low || o.was) ? o.why : (o.name ? "Another chord: " + o.why : o.why);
         if (sound) strum(o.f);
       }
       // the low option belongs to a whole progression: the other diagrams of its group follow

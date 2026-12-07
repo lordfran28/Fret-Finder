@@ -9,6 +9,9 @@ track still matches, only the hand is asked for something possible.
     python3 revoice.py "x 3 2 3 1 4" --near "x 3 2 3 1 1"
 """
 import sys, itertools
+import sys as _sys
+_sys.path.insert(0, '/home/claude/fret-finder/tools')
+import hand as _hand
 
 OPEN6 = [40, 45, 50, 55, 59, 64]          # low E to high E
 MAXF = 14
@@ -25,24 +28,13 @@ def reach(lo):
 
 
 def fingers(f):
-    pressed = [(i, x) for i, x in enumerate(f) if isinstance(x, int) and x > 0]
-    if not pressed:
-        return 0
-    n, saves = len(pressed), []
-    for fr in sorted({x for _, x in pressed}):
-        idx = [i for i, x in pressed if x == fr]
-        run = [idx[0]]
-        for a, b in zip(idx, idx[1:]):
-            if all(f[k] <= 0 or f[k] >= fr for k in range(a + 1, b)):
-                run.append(b)
-            else:
-                if len(run) > 1:
-                    saves.append(len(run) - 1)
-                run = [b]
-        if len(run) > 1:
-            saves.append(len(run) - 1)
-    saves.sort(reverse=True)
-    return n - sum(saves[:2])
+    """How many fingers a grip needs, by tools/hand.py: the frets in use take finger 1,
+    2, 3, 4 lowest first; a finger may lie across strings only where nothing between
+    them is stopped lower down; the first finger crosses the whole neck, the others
+    about four strings. (6 December 2026: the old count allowed a barre over an open
+    string that has to ring, and let any one fret be a barre however wide, so pages
+    showed chords no hand can hold.)"""
+    return _hand.fingers(f)
 
 
 def playable(f):
