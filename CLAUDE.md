@@ -20,7 +20,7 @@ The owner decided the automatic transcription can't produce diagrams a guitarist
 - `.github/scripts/song_index.py` lists every such folder in `songs/index.json`; the library links straight to the page.
 - The library lists only these arrangements, A to Z, and has no way to add a song. Songs transcribed on a device before the shelf are cleared from it when the library opens.
 - Titles of classical pieces start with the composer: "Bach – Prelude and Fugue, BWV 867".
-- Before a page goes up, take out anything copyrighted: a record's vocal or stem in the open (also as a track choice in the page's data; locked is fine), the sung melody of a song under copyright (including the compendium's "you sing" notes), and the owner's own recordings of other people's records (those can go up locked too). Earlier-version iframes go too unless each one is checked.
+- Before a page goes up, take out anything copyrighted: a record's vocal or stem in the open (also as a track choice in the page's data; locked is fine), and the owner's own recordings of other people's records (those can go up locked too). Earlier-version iframes go too unless each one is checked.
 
 ## Exercises (since 16 November 2026)
 
