@@ -337,7 +337,7 @@
   function pageOptions(step, k, nChords) {
     var out = [];
     if (!CP || !CP.opts || !D || !D.tracks) return out;
-    var m = /^fs-(.+)-(\d+)-(\d+)$/.exec(step.getAttribute("data-mark") || "");
+    var m = /^fs-(.+)-(\d+)-(\d+)$/.exec((step.getAttribute("data-mark") || "").split(" ")[0]);
     if (!m) return out;
     var T = D.tracks.filter(function (t) { return (t.key || "full") === m[1]; })[0];
     var B = T && T.bars && T.bars[+m[2]];
@@ -366,7 +366,7 @@
   function wasHere(step, k) {
     var out = [];
     if (!CP || !CP.replaced || !D || !D.tracks) return out;
-    var m = /^fs-(.+)-(\d+)-(\d+)$/.exec(step.getAttribute("data-mark") || "");
+    var m = /^fs-(.+)-(\d+)-(\d+)$/.exec((step.getAttribute("data-mark") || "").split(" ")[0]);
     if (!m) return out;
     var T = D.tracks.filter(function (t) { return (t.key || "full") === m[1]; })[0];
     var B = T && T.bars && T.bars[+m[2]];
@@ -404,7 +404,7 @@
   /* the low version of the whole progression, when the page gives one */
   function lowOption(step, k) {
     if (!D || !D.tracks) return null;
-    var m = /^fs-(.+)-(\d+)-(\d+)$/.exec(step.getAttribute("data-mark") || "");
+    var m = /^fs-(.+)-(\d+)-(\d+)$/.exec((step.getAttribute("data-mark") || "").split(" ")[0]);
     if (!m) return null;
     var T = D.tracks.filter(function (t) { return (t.key || "full") === m[1]; })[0];
     var B = T && T.bars && T.bars[+m[2]];
@@ -451,7 +451,7 @@
     // which chord of its bar each diagram is: the n-th chord diagram among the bar's steps
     var perBar = {};
     steps.forEach(function (s) {
-      var m = /^fs-(.+)-(\d+)-(\d+)$/.exec(s.getAttribute("data-mark") || "");
+      var m = /^fs-(.+)-(\d+)-(\d+)$/.exec((s.getAttribute("data-mark") || "").split(" ")[0])   // a diagram that goes on into later bars keeps its first bar's mark first;
       var key = m ? m[1] + "-" + m[2] : null;
       s.__ffBar = key; s.__ffK = key ? (perBar[key] = (perBar[key] || 0) + 1) - 1 : 0;
     });

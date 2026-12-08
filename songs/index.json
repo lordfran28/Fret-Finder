@@ -1,6 +1,6 @@
 {
  "app": "Fret Finder",
- "generatedAt": "2026-12-08T03:58:57Z",
+ "generatedAt": "2026-12-08T09:32:13Z",
  "songs": [
   {
    "id": "i-wonder-whos-kissing-her-now",
@@ -667,6 +667,15 @@
    "kind": "arrangement",
    "instrument": "guitar",
    "addedAt": "2026-12-08T03:58:42Z"
+  },
+  {
+   "id": "god-only-knows",
+   "file": "songs/god-only-knows/",
+   "page": "songs/god-only-knows/",
+   "title": "God Only Knows",
+   "kind": "arrangement",
+   "instrument": "guitar",
+   "addedAt": "2026-12-08T09:22:52Z"
   }
  ]
 }

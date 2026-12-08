@@ -42,7 +42,8 @@
     var img = null; if (PIC) { img = document.createElement("span"); img.className = "ff-plate"; img.setAttribute("aria-hidden", "true"); }
     var txt = document.createElement("span"); txt.className = "ff-eight-name"; txt.textContent = "8 strings";
     var note = document.createElement("small"); note.id = "ff-eight-note";
-    function say() { note.textContent = (box.checked && !eightTo && !sixTo) ? "no 8-string version of this song yet" : ""; }
+    var self8 = (window.FF_TUNING || []).length > 6;   // a song written for eight strings has no six-string page
+    function say() { note.textContent = (box.checked && !eightTo && !sixTo && !self8) ? "no 8-string version of this song yet" : (!box.checked && self8 && !sixTo) ? "this song is for eight strings" : ""; }
     lab.appendChild(box); if (img) lab.appendChild(img); lab.appendChild(txt); lab.appendChild(note); say();
     box.addEventListener("change", function () {
       on(box.checked); say();
