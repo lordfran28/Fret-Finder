@@ -5,7 +5,10 @@
  "files": [
   "index.html",
   "ttwy-guitar.mp3",
-  "ttwy-voice.mp3.locked"
+  "ttwy-voice.mp3.locked",
+  "eight.html",
+  "ttwy-guitar-8.mp3",
+  "ttwy-voice-8.mp3.locked"
  ],
  "addedAt": "2026-11-19T08:11:42Z"
 }
