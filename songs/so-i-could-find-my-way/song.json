@@ -4,9 +4,18 @@
  "instrument": "guitar",
  "files": [
   "index.html",
+  "sicf-guitar.mp3",
+  "sicf-voice.mp3.locked",
+  "sicf-sing.mp3.locked",
+  "sicf-trumpet.mp3",
+  "eight.html",
+  "sicf-guitar-8.mp3",
+  "sicf-voice-8.mp3.locked",
+  "sicf-trumpet-8.mp3",
+  "first.html",
   "enya-guitar.mp3",
   "enya-voice.mp3.locked"
  ],
- "source": "https://claude.ai/artifact/8zyE7XMxeH6dqbRKSadnXu",
+ "source": "Enya's record (Dark Sky Island, 2015)",
  "addedAt": "2026-11-02T07:33:02Z"
 }
