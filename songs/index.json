@@ -1,6 +1,6 @@
 {
  "app": "Fret Finder",
- "generatedAt": "2026-12-09T09:05:40Z",
+ "generatedAt": "2026-12-09T13:15:15Z",
  "songs": [
   {
    "id": "i-wonder-whos-kissing-her-now",
@@ -649,6 +649,15 @@
    "kind": "arrangement",
    "instrument": "guitar",
    "addedAt": "2026-12-09T08:39:37Z"
+  },
+  {
+   "id": "nothings-gonna-change-my-love-for-you",
+   "file": "songs/nothings-gonna-change-my-love-for-you/",
+   "page": "songs/nothings-gonna-change-my-love-for-you/",
+   "title": "Nothing's Gonna Change My Love for You",
+   "kind": "arrangement",
+   "instrument": "guitar",
+   "addedAt": "2026-12-09T13:03:19Z"
   }
  ]
 }
