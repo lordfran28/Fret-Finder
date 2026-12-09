@@ -27,6 +27,14 @@
 
     /* ---------- the song as notes: the page's items, read the way the page plays them ---------- */
     var NB = 6, bars = T.bars, EV = [], GR = [], STOPS = [];
+    /* an 8-string page (FF_TUNING or the song's tuning, low to high): every string gets its own line, name and sound */
+    var TU = window.FF_TUNING || (DATA_.song && DATA_.song.tuning) || null;
+    if (TU && TU.length > 6) {
+      NB = TU.length; OPEN = {}; SNAME = [""];
+      var PCN = ["C", "C#", "D", "D#", "E", "F", "F#", "G", "G#", "A", "A#", "B"];
+      for (var s9 = 1; s9 <= NB; s9++) { OPEN[s9] = TU[NB - s9]; SNAME.push(s9 === 1 ? "high E" : s9 >= 6 ? "low " + PCN[TU[NB - s9] % 12] : PCN[TU[NB - s9] % 12]); }
+    }
+    var ALL = []; for (var a9 = 1; a9 <= NB; a9++) ALL.push(a9);
     function pick(f, m) {
       var idx = []; for (var j = 0; j < f.length; j++) if (f[j] >= 0) idx.push(f.length - j);   // strings in the grip, low first
       if (Array.isArray(m)) return m.slice();
@@ -64,7 +72,7 @@
           var f = it[2]; GR.push({ bi: bi, x: x, t: tm(x), f: f, c: it[1], keep: o.keep || [] }); bass();
           it[3].forEach(function (h) {
             var d = h[0], m = h[1];
-            if (m === "-") { STOPS.push({ t: tm(x) - 0.01, ss: [1, 2, 3, 4, 5, 6] }); x += d; return; }
+            if (m === "-") { STOPS.push({ t: tm(x) - 0.01, ss: ALL }); x += d; return; }
             pick(f, m).forEach(function (s) { var fr = f[f.length - s]; if (fr >= 0) note(s, fr, x, { c: it[1] }); });
             x += d;
           });
@@ -89,14 +97,14 @@
         if (k === "R") { bass(); it[1].forEach(function (sf, j) { note(sf[0], sf[1], x, { k: "run" }); x += it[2][j]; }); return; }
         if (k === "P") {
           var strs = []; it[1].forEach(function (pr) { pr.forEach(function (sf) { strs.push(sf[0]); }); });
-          var keep = o.keep || [6, 5, 4], ss = []; for (var s0 = 1; s0 <= NB; s0++) if (strs.indexOf(s0) < 0 && keep.indexOf(s0) < 0) ss.push(s0);
+          var keep = o.keep || (NB > 6 ? [8, 7, 6, 5, 4] : [6, 5, 4]), ss = []; for (var s0 = 1; s0 <= NB; s0++) if (strs.indexOf(s0) < 0 && keep.indexOf(s0) < 0) ss.push(s0);
           STOPS.push({ t: tm(x) - 0.01, ss: ss }); bass();
           it[1].forEach(function (pr, j) { pr.forEach(function (sf) { note(sf[0], sf[1], x, { k: "run" }); }); x += it[2][j]; });
           return;
         }
         if (k === "Y") { bass(); it[2].forEach(function (tri, j) { [3, 2, 1].forEach(function (s, q) { if (tri[q] >= 0) note(s, tri[q], x, { c: it[1] }); }); x += it[3][j]; }); return; }
         if (k === "H") { it[1].forEach(function (sf) { EV.push({ bi: bi, x: x, t: tm(x), s: sf[0], f: 0, h: sf[1], k: "harm" }); }); return; }
-        if (k === "D") { STOPS.push({ t: tm(x) - 0.01, ss: [1, 2, 3, 4, 5, 6] }); }
+        if (k === "D") { STOPS.push({ t: tm(x) - 0.01, ss: ALL }); }
       });
     });
     if (!EV.length) return;
@@ -152,11 +160,11 @@
     S.forEach(function (sp) { var g = gripAt(sp); sp.dg = g ? g.dg : null; sp.c = g ? g.c : ""; });
     function diagram(dg) {
       var base = dg.hi <= 4 ? 1 : dg.lo, rows = Math.max(4, dg.hi - base + 1);
-      var L = base > 1 ? 34 : 12, Tp = 12, SX = 11, FY = 12, W = L + 5 * SX + 8, H = Tp + rows * FY + 3;
-      var X = function (s) { return L + (6 - s) * SX; }, Y = function (f) { return Tp + (f - base + 0.5) * FY; };
+      var L = base > 1 ? 34 : 12, Tp = 12, SX = 11, FY = 12, W = L + (NB - 1) * SX + 8, H = Tp + rows * FY + 3;
+      var X = function (s) { return L + (NB - s) * SX; }, Y = function (f) { return Tp + (f - base + 0.5) * FY; };
       var said = [], s = "";
-      for (var i = 0; i < 6; i++) s += '<line class="st-gs" x1="' + (L + i * SX) + '" y1="' + Tp + '" x2="' + (L + i * SX) + '" y2="' + (Tp + rows * FY) + '"/>';
-      for (var j = 0; j <= rows; j++) s += '<line class="' + (j === 0 && base === 1 ? "st-gn" : "st-gf") + '" x1="' + L + '" y1="' + (Tp + j * FY) + '" x2="' + (L + 5 * SX) + '" y2="' + (Tp + j * FY) + '"/>';
+      for (var i = 0; i < NB; i++) s += '<line class="st-gs" x1="' + (L + i * SX) + '" y1="' + Tp + '" x2="' + (L + i * SX) + '" y2="' + (Tp + rows * FY) + '"/>';
+      for (var j = 0; j <= rows; j++) s += '<line class="' + (j === 0 && base === 1 ? "st-gn" : "st-gf") + '" x1="' + L + '" y1="' + (Tp + j * FY) + '" x2="' + (L + (NB - 1) * SX) + '" y2="' + (Tp + j * FY) + '"/>';
       if (base > 1) s += '<text class="st-gno" x="' + (L - 5) + '" y="' + (Tp + FY + 1) + '">' + base + "</text>";
       Object.keys(dg.open).forEach(function (st) { s += '<circle class="st-go" data-k="' + st + ':0" cx="' + X(+st) + '" cy="' + (Tp - 6.5) + '" r="3.6"/>'; said.push("open " + SNAME[+st]); });
       Object.keys(dg.dots).forEach(function (k) { var d = dg.dots[k]; s += '<circle class="st-gd" data-k="' + k + '" cx="' + X(d.s) + '" cy="' + Y(d.f) + '" r="4.7"/>'; said.push(SNAME[d.s] + " string fret " + d.f); });
@@ -164,7 +172,7 @@
     }
 
     /* ---------- the tab: each bar cut where a new grip starts, and into rows of at most 12 notes ---------- */
-    var CW = 26, LH = 12, TT = 9, TB = TT + 5 * LH, RY = TB + 14, H = RY + 8;
+    var CW = 26, LH = 12, TT = 9, TB = TT + (NB - 1) * LH, RY = TB + 14, H = RY + 8;
     function lineY(s) { return TT + (s - 1) * LH; }
     var FRAC = [[1 / 4, "¼"], [1 / 3, "⅓"], [1 / 2, "½"], [2 / 3, "⅔"], [3 / 4, "¾"], [1 / 6, "⅙"], [1 / 8, "⅛"], [3 / 8, "⅜"], [5 / 8, "⅝"], [7 / 8, "⅞"]];
     function dur(d) { var w = Math.floor(d + 1e-6), r = d - w; if (r < 0.02) return String(w); var fr = FRAC.find(function (x) { return Math.abs(x[0] - r) < 0.02; }); return (w ? w : "") + (fr ? fr[1] : (+r.toFixed(2)).toString().replace(/^0/, "")); }
@@ -182,9 +190,9 @@
     })();
     function chunkSvg(ch, last) {
       var n = ch.s1 - ch.s0, W = n * CW + (last ? 8 : 2), s = "";
-      for (var st = 1; st <= 6; st++) s += '<line class="st-l" x1="0" y1="' + lineY(st) + '" x2="' + W + '" y2="' + lineY(st) + '"/>';
-      if (ch.first) s += '<line class="st-bl" x1="0.75" y1="' + lineY(1) + '" x2="0.75" y2="' + lineY(6) + '"/>';
-      if (last) s += '<line class="st-bl" x1="' + (W - 4) + '" y1="' + lineY(1) + '" x2="' + (W - 4) + '" y2="' + lineY(6) + '"/><line class="st-bl2" x1="' + (W - 1.5) + '" y1="' + lineY(1) + '" x2="' + (W - 1.5) + '" y2="' + lineY(6) + '"/>';
+      for (var st = 1; st <= NB; st++) s += '<line class="st-l" x1="0" y1="' + lineY(st) + '" x2="' + W + '" y2="' + lineY(st) + '"/>';
+      if (ch.first) s += '<line class="st-bl" x1="0.75" y1="' + lineY(1) + '" x2="0.75" y2="' + lineY(NB) + '"/>';
+      if (last) s += '<line class="st-bl" x1="' + (W - 4) + '" y1="' + lineY(1) + '" x2="' + (W - 4) + '" y2="' + lineY(NB) + '"/><line class="st-bl2" x1="' + (W - 1.5) + '" y1="' + lineY(1) + '" x2="' + (W - 1.5) + '" y2="' + lineY(NB) + '"/>';
       for (var i = ch.s0; i < ch.s1; i++) {
         var sp = S[i], x = (i - ch.s0 + 0.5) * CW, g = '<g class="st-c" data-i="' + i + '"><rect class="st-hit" x="' + (x - CW / 2) + '" y="0" width="' + CW + '" height="' + H + '"/>';
         sp.notes.forEach(function (nt) {
@@ -198,7 +206,7 @@
       }
       return '<svg class="st-tab" viewBox="0 0 ' + W + " " + H + '" width="' + W + '" height="' + H + '" aria-hidden="true">' + s + "</svg>";
     }
-    var SN = '<div class="st-sn" aria-hidden="true"><span>e</span><span>B</span><span>G</span><span>D</span><span>A</span><span>E</span></div>';
+    var SN = '<div class="st-sn" aria-hidden="true">' + ALL.map(function (s) { return '<span>' + (s === 1 ? 'e' : SNAME[s].replace('low ', '').replace('high ', '')) + '</span>'; }).join('') + '</div>';
     var partOf = {};       // bar index -> the part's name, from the page's own part heads
     tb.querySelectorAll(".part").forEach(function (p) {
       var h3 = p.querySelector(".part-head h3"), fb = p.querySelector(".fbar");
@@ -320,7 +328,7 @@
         var st = man && man.strings[s]; if (st && st[m]) return { s: s, m: m };
         var best = null;
         Object.keys(man ? man.strings : {}).forEach(function (k) { Object.keys(man.strings[k]).forEach(function (n) { n = +n; var d = Math.abs(n - m) + (String(k) === String(s) ? 0 : 0.5); if (!best || d < best.d) best = { s: k, m: n, d: d }; }); });
-        return best && Math.abs(best.m - m) <= 4 ? { s: best.s, m: best.m } : null;
+        return best && (Math.abs(best.m - m) <= 4 || (s > 6 && m < best.m && best.m - m <= 12)) ? { s: best.s, m: best.m } : null;   // the two low strings play the lowest guitar sound, tuned down
       }
       function decode(c, ab) { return new Promise(function (res, rej) { var p = c.decodeAudioData(ab, res, rej); if (p && p.then) p.then(res, rej); }); }
       function load(c, s, m) {
