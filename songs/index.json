@@ -1,6 +1,6 @@
 {
  "app": "Fret Finder",
- "generatedAt": "2026-12-09T13:15:15Z",
+ "generatedAt": "2026-12-09T13:41:28Z",
  "songs": [
   {
    "id": "i-wonder-whos-kissing-her-now",
@@ -658,6 +658,15 @@
    "kind": "arrangement",
    "instrument": "guitar",
    "addedAt": "2026-12-09T13:03:19Z"
+  },
+  {
+   "id": "my-love",
+   "file": "songs/my-love/",
+   "page": "songs/my-love/",
+   "title": "My Love",
+   "kind": "arrangement",
+   "instrument": "guitar",
+   "addedAt": "2026-12-09T13:36:34Z"
   }
  ]
 }

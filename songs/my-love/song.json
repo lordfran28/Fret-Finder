@@ -1,0 +1,18 @@
+{
+ "title": "My Love",
+ "kind": "arrangement",
+ "instrument": "guitar",
+ "files": [
+  "index.html",
+  "mylv-guitar.mp3",
+  "mylv-voice.mp3.locked",
+  "mylv-sing.mp3.locked",
+  "mylv-trumpet.mp3",
+  "eight.html",
+  "mylv-guitar-8.mp3",
+  "mylv-voice-8.mp3.locked",
+  "mylv-trumpet-8.mp3"
+ ],
+ "source": "Paul McCartney and Wings's record (1973)",
+ "addedAt": "2026-12-09T13:36:34Z"
+}
