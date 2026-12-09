@@ -1,6 +1,6 @@
 {
  "app": "Fret Finder",
- "generatedAt": "2026-12-08T09:32:13Z",
+ "generatedAt": "2026-12-09T00:40:22Z",
  "songs": [
   {
    "id": "i-wonder-whos-kissing-her-now",
@@ -676,6 +676,15 @@
    "kind": "arrangement",
    "instrument": "guitar",
    "addedAt": "2026-12-08T09:22:52Z"
+  },
+  {
+   "id": "bach-minuet-d-minor-anh-132",
+   "file": "songs/bach-minuet-d-minor-anh-132/",
+   "page": "songs/bach-minuet-d-minor-anh-132/",
+   "title": "Bach – Minuet in D minor, BWV Anh. 132",
+   "kind": "arrangement",
+   "instrument": "guitar",
+   "addedAt": "2026-12-08T19:00:00Z"
   }
  ]
 }
