@@ -1,6 +1,6 @@
 {
  "app": "Fret Finder",
- "generatedAt": "2026-12-09T02:12:39Z",
+ "generatedAt": "2026-12-09T09:05:40Z",
  "songs": [
   {
    "id": "i-wonder-whos-kissing-her-now",
@@ -640,6 +640,15 @@
    "kind": "arrangement",
    "instrument": "guitar",
    "addedAt": "2026-12-08T19:00:00Z"
+  },
+  {
+   "id": "close-to-you",
+   "file": "songs/close-to-you/",
+   "page": "songs/close-to-you/",
+   "title": "Close to You",
+   "kind": "arrangement",
+   "instrument": "guitar",
+   "addedAt": "2026-12-09T08:39:37Z"
   }
  ]
 }
