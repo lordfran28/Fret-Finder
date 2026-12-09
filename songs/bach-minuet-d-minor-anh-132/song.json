@@ -4,8 +4,10 @@
  "instrument": "guitar",
  "files": [
   "index.html",
-  "bwv132-guitar.mp3",
   "eight.html",
+  "diagrams.html",
+  "diagrams8.html",
+  "bwv132-guitar.mp3",
   "bwv132-guitar-8.mp3"
  ],
  "source": "Notebook for Anna Magdalena Bach (1725); the piano score on 8notes.com, checked against the Musicaneo print",
