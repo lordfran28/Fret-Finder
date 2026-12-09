@@ -1,6 +1,6 @@
 {
  "app": "Fret Finder",
- "generatedAt": "2026-12-09T00:40:22Z",
+ "generatedAt": "2026-12-09T02:12:39Z",
  "songs": [
   {
    "id": "i-wonder-whos-kissing-her-now",
@@ -622,51 +622,6 @@
    "kind": "arrangement",
    "instrument": "guitar",
    "addedAt": "2026-12-06T21:19:43Z"
-  },
-  {
-   "id": "a-shot-of-soju",
-   "file": "songs/a-shot-of-soju/",
-   "page": "songs/a-shot-of-soju/",
-   "title": "A Shot of Soju",
-   "kind": "arrangement",
-   "instrument": "guitar",
-   "addedAt": "2026-12-08T03:58:42Z"
-  },
-  {
-   "id": "after-the-parting",
-   "file": "songs/after-the-parting/",
-   "page": "songs/after-the-parting/",
-   "title": "After the Parting",
-   "kind": "arrangement",
-   "instrument": "guitar",
-   "addedAt": "2026-12-08T03:58:42Z"
-  },
-  {
-   "id": "hwahae",
-   "file": "songs/hwahae/",
-   "page": "songs/hwahae/",
-   "title": "Hwahae (Reconciliation)",
-   "kind": "arrangement",
-   "instrument": "guitar",
-   "addedAt": "2026-12-08T03:58:42Z"
-  },
-  {
-   "id": "stopped-there",
-   "file": "songs/stopped-there/",
-   "page": "songs/stopped-there/",
-   "title": "Stopped There",
-   "kind": "arrangement",
-   "instrument": "guitar",
-   "addedAt": "2026-12-08T03:58:42Z"
-  },
-  {
-   "id": "the-love-i-committed",
-   "file": "songs/the-love-i-committed/",
-   "page": "songs/the-love-i-committed/",
-   "title": "The Love I Committed",
-   "kind": "arrangement",
-   "instrument": "guitar",
-   "addedAt": "2026-12-08T03:58:42Z"
   },
   {
    "id": "god-only-knows",
