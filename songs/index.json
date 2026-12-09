@@ -1,6 +1,6 @@
 {
  "app": "Fret Finder",
- "generatedAt": "2026-12-09T13:41:28Z",
+ "generatedAt": "2026-12-09T14:16:04Z",
  "songs": [
   {
    "id": "i-wonder-whos-kissing-her-now",
@@ -667,6 +667,15 @@
    "kind": "arrangement",
    "instrument": "guitar",
    "addedAt": "2026-12-09T13:36:34Z"
+  },
+  {
+   "id": "brucio-di-te",
+   "file": "songs/brucio-di-te/",
+   "page": "songs/brucio-di-te/",
+   "title": "Brucio di te",
+   "kind": "arrangement",
+   "instrument": "guitar",
+   "addedAt": "2026-12-09T14:07:13Z"
   }
  ]
 }
