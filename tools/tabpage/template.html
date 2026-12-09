@@ -1,0 +1,495 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="ff-page" content="tab">
+<title>{{TITLE}}</title>
+<style>
+:root{
+  --bg:#EFE5D5;--surface:#FBF6EE;--sunk:#F4EADC;--ink:#2B1E18;--muted:#6A5546;--faint:#8E7766;--line:#D9C3A7;
+  --accent:#8A2E1E;--accent-ink:#FFF6EE;--accent-soft:#F3DDD2;--voice:#2C6A73;--voice-soft:#DCEAEA;--now:#F1DFB8;
+  --display:"IM Fell French Canon",Garamond,"Times New Roman",serif;--body:"EB Garamond",Garamond,Georgia,serif;
+  color-scheme:light;
+}
+@media (prefers-color-scheme: dark){:root{
+  --bg:#1B1310;--surface:#251B17;--sunk:#2F231D;--ink:#F1E3D0;--muted:#BFA78F;--faint:#8F7966;--line:#4C3A31;
+  --accent:#E39A72;--accent-ink:#22130C;--accent-soft:#3F2A21;--voice:#8FD0D4;--voice-soft:#1E3133;--now:#4A3A1C;color-scheme:dark}}
+*{box-sizing:border-box}
+html{background:var(--bg)}
+body{margin:0;background:transparent;color:var(--ink);font:17px/1.45 var(--body);-webkit-text-size-adjust:100%}
+.wrap{max-width:1100px;margin:0 auto;padding:8px 16px 150px}
+.head{max-width:760px;margin:6px 0 18px}
+.head .eyebrow{display:block;font-variant-caps:all-small-caps;letter-spacing:.1em;font-size:1rem;color:var(--accent);font-weight:600}
+.head h1{font:400 clamp(2rem,6vw,2.8rem)/1.05 var(--display);margin:4px 0 8px}
+.head .lede{margin:0 0 10px;color:var(--ink);max-width:62ch}
+.head .facts{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:4px 18px;font-size:.95rem;color:var(--muted)}
+.head .facts li span{font-variant-caps:all-small-caps;letter-spacing:.06em;margin-right:6px}
+.head .facts strong{font-weight:500;color:var(--ink)}
+.key{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:.92rem;color:var(--muted);margin:0 0 14px}
+.key b{color:var(--ink);font-weight:600}
+.key .sw{display:inline-block;min-width:1.3em;padding:0 3px;border-radius:3px;text-align:center;font-weight:700}
+.key .sw.n{background:var(--accent);color:var(--accent-ink)}
+.key .sw.h{background:var(--voice-soft);color:var(--ink)}
+.key .fgk{color:var(--voice);font-size:.8em}
+#score{position:relative}
+.sys{display:block;width:100%;overflow:visible;margin:0 0 6px;-webkit-user-select:none;user-select:none}
+.sys text{font-family:var(--body)}
+.ln{stroke:var(--faint);stroke-width:.9}
+.bl{stroke:var(--muted);stroke-width:1.1}
+.bn{fill:var(--faint);font-size:11px;font-style:italic}
+.tun{fill:var(--faint);font-size:10px}
+.fr rect{fill:var(--bg)}
+.fr text{fill:var(--ink);font-size:13.5px;font-weight:600;text-anchor:middle;dominant-baseline:central;font-variant-numeric:lining-nums tabular-nums}
+.fr .fg{fill:var(--voice);font-size:9px;font-weight:600;text-anchor:start}
+.fr.b text.num{fill:var(--accent)}
+.col{fill:transparent;cursor:pointer}
+.col.now{fill:var(--now)}
+.fr.now rect{fill:var(--accent)}
+.fr.now text.num{fill:var(--accent-ink)}
+.fr.held rect{fill:var(--voice-soft)}
+.sl{fill:none;stroke:var(--ink);stroke-width:1.2;stroke-linecap:round}
+.key svg.slk{width:22px;height:10px;vertical-align:-1px;margin-right:3px}
+.rh line,.rh path{stroke:var(--muted);stroke-width:1.1;fill:none}
+.rh .beam{stroke-width:2.6;stroke:var(--muted)}
+.rh text{fill:var(--muted);font-size:10px;font-style:italic;text-anchor:middle}
+.rh circle{fill:var(--muted)}
+.dg .str{stroke:var(--faint);stroke-width:.8}
+.dg .frt{stroke:var(--faint);stroke-width:.8}
+.dg .nut{stroke:var(--ink);stroke-width:3}
+.dg .pos{fill:var(--accent);font:700 24px/1 var(--body);text-anchor:end;dominant-baseline:central;font-variant-numeric:lining-nums}
+.dg .dot{fill:var(--ink)}
+.dg .dot.now{fill:var(--accent)}
+.dg .fgd{fill:var(--bg);font-size:8.5px;font-weight:700;text-anchor:middle;dominant-baseline:central}
+.dg .op{fill:none;stroke:var(--ink);stroke-width:1}
+.dg .box{fill:transparent;stroke:transparent;stroke-width:1.2;rx:4}
+.dg.on .box{stroke:var(--accent)}
+.more{max-width:760px;margin:28px 0 0}
+.more h2{font:400 1.5rem/1.2 var(--display);margin:22px 0 8px}
+.more ul{margin:0;padding-left:1.1rem}
+.more li{margin:0 0 6px}
+.more .rh{color:var(--muted);font-style:italic}
+.foot{color:var(--muted);font-size:.92rem;max-width:760px;margin-top:20px}
+.dock{position:fixed;left:0;right:0;bottom:0;z-index:5;padding:10px 12px calc(10px + env(safe-area-inset-bottom));background:color-mix(in srgb,var(--surface) 94%,transparent);
+  border-top:1px solid var(--line);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
+.dock-in{max-width:760px;margin:0 auto;display:flex;align-items:center;gap:8px}
+.dock button{font:600 1rem/1 var(--body);color:var(--ink);background:var(--sunk);border:1px solid var(--line);border-radius:10px;min-height:48px;padding:0 14px;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.dock button:active{transform:translateY(1px)}
+.dock .big{flex:1;font-size:1.15rem}
+.dock .play{background:var(--accent);color:var(--accent-ink);border-color:var(--accent);min-width:64px}
+.dock .where{font-size:.9rem;color:var(--muted);white-space:nowrap;min-width:3.6em;text-align:center}
+.speeds{display:flex;gap:4px}
+.speeds button{min-height:36px;padding:0 8px;font-size:.88rem;border-radius:8px}
+.speeds button[aria-pressed="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.dock-row2{max-width:760px;margin:8px auto 0;display:flex;align-items:center;justify-content:space-between;gap:8px}
+button:focus-visible{outline:2px solid var(--voice);outline-offset:2px}
+.ff-shelf{max-width:1100px!important;padding:14px 16px 2px!important}
+@media (max-width:420px){.dock button{padding:0 10px}}
+</style>
+</head>
+<body>
+<main class="wrap">
+  <header class="head"><span class="eyebrow">{{EYEBROW}}</span><h1>{{H1}}</h1><p class="lede">{{LEDE}}</p><ul class="facts">{{FACTS}}</ul></header>
+  <p class="key"><span><span class="sw n">3</span> now</span><span><span class="sw h">3</span> still ringing</span>
+    <span><b class="fgk">2</b> left-hand finger</span></p>
+  <div id="score" aria-label="The piece in tablature"></div>
+  <section class="more">
+{{MORE}}
+  </section>
+</main>
+<nav class="dock" aria-label="Player">
+  <div class="dock-in">
+    <button type="button" id="back" aria-label="Back one note">&#9664;</button>
+    <button type="button" id="next" class="big" aria-label="Next note">Next &#9654;</button>
+    <button type="button" id="play" class="play" aria-label="Play">&#9654;</button>
+  </div>
+  <div class="dock-row2">
+    <span class="speeds" id="speeds"><button type="button" data-v="0.5">50%</button><button type="button" data-v="0.75">75%</button><button type="button" data-v="1">100%</button></span>
+    <span class="where" id="where">Bar 1</span>
+    <button type="button" id="start" aria-label="Back to the start" style="min-height:36px;font-size:.88rem">&#8676; Start</button>
+  </div>
+</nav>
+<script id="tab-data" type="application/json">{{DATA}}</script>
+<script>
+(function(){
+"use strict";
+var D = JSON.parse(document.getElementById("tab-data").textContent);
+var STORE = "{{STORE}}";
+var N = D.notes, BARS = D.bars;
+var NS = Math.max(6, Object.keys(D.open).length);    // six strings, or eight
+var BEAT = D.meter && D.meter[1] === 8 && D.meter[0] % 3 === 0 ? 1.5 : 1;   // 6/8, 9/8, 12/8 are beamed in dotted quarters
+var SVGNS = "http://www.w3.org/2000/svg";
+function el(tag, attrs, parent){ var e = document.createElementNS(SVGNS, tag); for (var k in attrs) e.setAttribute(k, attrs[k]); if (parent) parent.appendChild(e); return e; }
+
+/* ---- onsets: the notes that start together ---- */
+var ONS = [];
+(function(){
+  var cur = null;
+  N.forEach(function(n, i){
+    if (!cur || Math.abs(n.q - cur.q) > 1e-6){ cur = {q: n.q, t: n.t, notes: []}; ONS.push(cur); }
+    cur.notes.push(i); n.k = ONS.length - 1;
+  });
+  // a slur from a note to the next one on its string: that one is not plucked
+  N.forEach(function(n){ if (n.sl != null && N[n.sl]) N[n.sl].lg = true; });
+  // the bar each onset is in, and the time to the next onset in the same bar (its written rhythm)
+  var b = 0;
+  ONS.forEach(function(o, k){
+    while (b + 1 < BARS.length - 1 && BARS[b + 1][1] <= o.q + 1e-6) b++;
+    o.bar = b;
+  });
+  ONS.forEach(function(o, k){
+    var end = BARS[o.bar][1] + BARS[o.bar][2];
+    var nx = ONS[k + 1] && ONS[k + 1].bar === o.bar ? ONS[k + 1].q : end;
+    o.ioi = Math.max(0.0625, nx - o.q);
+  });
+  // when each note stops: its own end, or the next note on its string
+  var last = {};
+  for (var i = N.length - 1; i >= 0; i--){ var n = N[i]; n.stop = last[n.s] != null ? Math.min(n.e, N[last[n.s]].t) : n.e; last[n.s] = i; }
+})();
+var SHAPES = D.shapes || [];
+var shapeAt = {};
+SHAPES.forEach(function(s, i){
+  for (var k = 0; k < ONS.length; k++) if (Math.abs(ONS[k].q - s.q) < 1e-6){ shapeAt[k] = i; s.k = k; break; }
+  for (var k2 = ONS.length - 1; k2 >= 0; k2--) if (ONS[k2].q <= s.until + 1e-6){ s.k2 = k2; break; }
+});
+
+/* ---- rhythm: the nearest written value to the time between onsets ---- */
+function value(d){
+  var best = null;
+  [4, 2, 1, 0.5, 0.25, 0.125, 0.0625].forEach(function(base){
+    [[1, 0, 0], [1.5, 1, 0], [2/3, 0, 3]].forEach(function(m){
+      var v = base*m[0], e = Math.abs(v - d);
+      if (!best || e < best.e - 1e-9) best = {base: base, dot: m[1], tup: m[2], e: e};
+    });
+  });
+  return best;
+}
+
+/* ---- layout ---- */
+var TOP = 96, LS = 11, TABH = (NS - 1)*LS, RHY = 30, H = TOP + TABH + RHY + 8, LEFT = 16;
+var SW = 7.5, GAP = 68 + (NS - 6)*SW, PAD = 34 + (NS - 6)*SW/2;   // a diagram and the room it takes
+var NARROW = false;
+function spacing(d){ return NARROW ? 13 + 13*Math.sqrt(Math.min(d, 4)) : 17 + 15*Math.sqrt(Math.min(d, 4)); }
+var barGeom = [];
+function measure(){
+  barGeom = [];
+  for (var b = 0; b < BARS.length - 1; b++){
+    var xs = [], x = 10, lastShape = -999;
+    var ks = [];
+    for (var k = 0; k < ONS.length; k++) if (ONS[k].bar === b) ks.push(k);
+    ks.forEach(function(k){
+      if (shapeAt[k] != null){ if (x - lastShape < GAP) x = lastShape + GAP; lastShape = x; }
+      xs.push(x); x += spacing(ONS[k].ioi);
+    });
+    barGeom.push({b: b, ks: ks, xs: xs, w: Math.max(44, x + 4), firstShape: ks.length && shapeAt[ks[0]] != null});
+  }
+}
+var nodes = {fr: [], col: [], dg: []};
+function render(){
+  var score = document.getElementById("score");
+  score.innerHTML = "";
+  nodes = {fr: N.map(function(){ return []; }), col: [], dg: [], sys: []};
+  var W = score.clientWidth;
+  NARROW = W < 640;
+  measure();
+  var lines = [], cur = [], used = LEFT;
+  barGeom.forEach(function(g){
+    var need = g.w + (cur.length === 0 && g.firstShape ? PAD : 0);
+    if (cur.length && used + need > W){ lines.push(cur); cur = []; used = LEFT; }
+    cur.push(g); used += g.w;
+  });
+  if (cur.length) lines.push(cur);
+  lines.forEach(function(line, li){
+    var tot = line.reduce(function(a, g){ return a + g.w; }, 0);
+    var avail = W - LEFT - (line[0].firstShape ? PAD : 0) - 4;
+    var fac = li === lines.length - 1 ? Math.min(1.25, avail/tot) : avail/tot;
+    TOP = line.some(function(g){ return g.ks.some(function(k){ return shapeAt[k] != null; }); }) ? 92 : 24;
+    H = TOP + TABH + RHY + 8;
+    var svg = el("svg", {class: "sys", viewBox: "0 0 " + W + " " + H, height: H, role: "img"});
+    score.appendChild(svg);
+    nodes.sys.push(svg);
+    var x0 = LEFT + (line[0].firstShape ? PAD : 0);
+    // the strings and the open-string names
+    var names = {};
+    Object.keys(D.open).forEach(function(s){ names[s] = ["C","C♯","D","E♭","E","F","F♯","G","G♯","A","B♭","B"][D.open[s] % 12]; });
+    for (var s = 1; s <= NS; s++){
+      var y = TOP + (s - 1)*LS;
+      el("line", {class: "ln", x1: x0, x2: x0 + tot*fac, y1: y, y2: y}, svg);
+      el("text", {class: "tun", x: x0 - 4, y: y + 3.5, "text-anchor": "end"}, svg).textContent = names[s];
+    }
+    var bx = x0;
+    line.forEach(function(g){
+      el("line", {class: "bl", x1: bx, x2: bx, y1: TOP, y2: TOP + TABH}, svg);
+      var lab = BARS[g.b][0];
+      el("text", {class: "bn", x: bx + 2, y: TOP - 6}, svg).textContent = lab === 0 ? "" : String(lab);
+      // rhythm groups by beat
+      var beams = [];
+      g.ks.forEach(function(k, j){
+        var o = ONS[k], X = bx + g.xs[j]*fac;
+        o.x = X; o.svg = svg; o.line = li; o.top = TOP; o.right = x0 + tot*fac;
+        // the column: tap it to hear it
+        var c = el("rect", {class: "col", x: X - 9, y: TOP - 8, width: 18, height: TABH + 16 + RHY, rx: 4}, svg);
+        c.addEventListener("click", function(){ go(k, true); });
+        nodes.col[k] = c;
+        o.notes.forEach(function(i){
+          var n = N[i], y = TOP + (n.s - 1)*LS, gg = el("g", {class: "fr" + (n.r === "b" ? " b" : "")}, svg);
+          var txt = String(n.f), w = txt.length > 1 ? 16 : 10;
+          el("rect", {x: X - w/2, y: y - 6.5, width: w, height: 13, rx: 3}, gg);
+          el("text", {class: "num", x: X, y: y + 0.5}, gg).textContent = txt;
+          if (n.h != null && n.h > 0) el("text", {class: "fg", x: X + w/2 + 0.5, y: y - 3}, gg).textContent = String(n.h);
+          gg.style.pointerEvents = "none";
+          nodes.fr[i].push(gg);
+        });
+        // the rhythm under the tab
+        var v = value(o.ioi), ry = TOP + TABH + 8;
+        var R = el("g", {class: "rh"}, svg);
+        if (v.base < 4) el("line", {x1: X, x2: X, y1: ry, y2: ry + (v.base >= 2 ? 11 : 20)}, R);
+        if (v.dot) el("circle", {cx: X + 4, cy: ry + 18, r: 1.6}, R);
+        if (v.base < 1) beams.push({x: X, n: Math.round(Math.log(1/v.base)/Math.LN2), beat: Math.floor((o.q - BARS[g.b][1] + 1e-6)/BEAT), tup: v.tup, y: ry + 20});
+      });
+      // beams: notes shorter than a beat, joined within the beat; a lone one gets a flag
+      var groups = [];
+      beams.forEach(function(bm){ var last = groups[groups.length - 1]; if (last && last[0].beat === bm.beat) last.push(bm); else groups.push([bm]); });
+      groups.forEach(function(gr){
+        var R = el("g", {class: "rh"}, svg);
+        if (gr.length === 1){
+          for (var f = 0; f < gr[0].n; f++) el("path", {d: "M" + gr[0].x + " " + (gr[0].y - f*4) + " q 6 -2 7 -7"}, R);
+        } else {
+          for (var lv = 0; lv < 3; lv++){
+            for (var a = 0; a < gr.length - 1; a++){
+              if (gr[a].n > lv && gr[a + 1].n > lv) el("line", {class: "beam", x1: gr[a].x, x2: gr[a + 1].x, y1: gr[a].y - lv*4, y2: gr[a + 1].y - lv*4}, R);
+              else if (gr[a].n > lv && (a === 0 || gr[a - 1].n <= lv)) el("line", {class: "beam", x1: gr[a].x, x2: gr[a].x + 6, y1: gr[a].y - lv*4, y2: gr[a].y - lv*4}, R);
+            }
+            var z = gr[gr.length - 1]; if (z.n > lv && gr[gr.length - 2].n <= lv) el("line", {class: "beam", x1: z.x - 6, x2: z.x, y1: z.y - lv*4, y2: z.y - lv*4}, R);
+          }
+          if (gr[0].tup) el("text", {x: (gr[0].x + gr[gr.length - 1].x)/2, y: gr[0].y + 10}, R).textContent = "3";
+        }
+      });
+      bx += g.w*fac;
+    });
+    el("line", {class: "bl", x1: bx, x2: bx, y1: TOP, y2: TOP + TABH}, svg);
+    // the shapes on this line
+    line.forEach(function(g){
+      g.ks.forEach(function(k){ if (shapeAt[k] != null) drawShape(svg, shapeAt[k], ONS[k].x); });
+    });
+  });
+  // slurs: an arc over the two fret numbers, broken at the end of a line
+  N.forEach(function(n){
+    if (n.sl == null || !N[n.sl]) return;
+    var a = ONS[n.k], b = ONS[N[n.sl].k];
+    if (!a.svg || !b.svg) return;
+    function arc(svg, top, x1, x2){
+      var y = top + (n.s - 1)*LS - 7.5, h = Math.min(7, 2 + (x2 - x1)/8);
+      el("path", {class: "sl", d: "M" + x1 + " " + y + " Q " + (x1 + x2)/2 + " " + (y - h) + " " + x2 + " " + y}, svg);
+    }
+    var x1 = a.x + (n.h ? 10 : 5), x2 = b.x - 5;      // clear of the finger number beside the first fret
+    if (a.svg === b.svg) arc(a.svg, a.top, x1, Math.max(x1 + 6, x2));
+    else { arc(a.svg, a.top, x1, Math.min(a.right, x1 + 18)); arc(b.svg, b.top, Math.max(LEFT, x2 - 18), x2); }
+  });
+  paint(true);
+}
+function drawShape(svg, si, X){
+  var sh = SHAPES[si], lo = sh.lo, rows = Math.max(4, sh.hi - lo + 1), sw = SW, fh = Math.min(13, 62/rows);
+  var gx = X - (NS - 1)/2*sw, gy = 14, G = el("g", {class: "dg"}, svg);
+  el("rect", {class: "box", x: gx - 30, y: gy - 12, width: (NS - 1)*sw + 36, height: rows*fh + 18, rx: 4}, G);
+  for (var s = 0; s < NS; s++) el("line", {class: "str", x1: gx + s*sw, x2: gx + s*sw, y1: gy, y2: gy + rows*fh}, G);
+  for (var r = 0; r <= rows; r++) el("line", {class: r === 0 && lo === 1 ? "nut" : "frt", x1: gx, x2: gx + (NS - 1)*sw, y1: gy + r*fh, y2: gy + r*fh}, G);
+  if (lo > 1) el("text", {class: "pos", x: gx - 5, y: gy + fh/2}, G).textContent = String(lo);
+  sh.opens.forEach(function(s){ el("circle", {class: "op", cx: gx + (NS - s)*sw, cy: gy - 5, r: 2.4}, G); });
+  sh.dotEls = [];
+  sh.dots.forEach(function(d){
+    var cx = gx + (NS - d[0])*sw, cy = gy + (d[1] - lo + 0.5)*fh;
+    var c = el("circle", {class: "dot", cx: cx, cy: cy, r: Math.min(4.2, fh*0.38)}, G);
+    if (d[2]) el("text", {class: "fgd", x: cx, y: cy + 0.3}, G).textContent = String(d[2]);
+    sh.dotEls.push({s: d[0], f: d[1], el: c});
+  });
+  sh.el = G;
+}
+
+/* ---- the cursor ---- */
+var idx = 0;
+try { var sv = JSON.parse(localStorage.getItem(STORE) || "{}"); if (sv.k != null && sv.k < ONS.length) idx = sv.k; } catch(e){}
+var lastPaint = {now: [], held: [], col: null, shape: null, line: -1};
+function paint(scroll){
+  lastPaint.now.forEach(function(g){ g.classList.remove("now"); });
+  lastPaint.held.forEach(function(g){ g.classList.remove("held"); });
+  if (lastPaint.col) lastPaint.col.classList.remove("now");
+  if (lastPaint.shape){ lastPaint.shape.el && lastPaint.shape.el.classList.remove("on"); (lastPaint.shape.dotEls || []).forEach(function(d){ d.el.classList.remove("now"); }); }
+  var o = ONS[idx]; if (!o) return;
+  var now = [], held = [];
+  o.notes.forEach(function(i){ nodes.fr[i].forEach(function(g){ g.classList.add("now"); now.push(g); }); });
+  for (var i = 0; i < N.length && N[i].t < o.t; i++) if (N[i].stop > o.t + 0.02) nodes.fr[i].forEach(function(g){ g.classList.add("held"); held.push(g); });
+  var c = nodes.col[idx]; if (c) c.classList.add("now");
+  var si = null; for (var j = 0; j < SHAPES.length; j++){ if (SHAPES[j].k != null && SHAPES[j].k <= idx) si = j; }
+  var sh = si != null ? SHAPES[si] : null;
+  if (sh && sh.el){
+    var inside = o.notes.every(function(i){ return N[i].f === 0 || (sh.dotEls || []).some(function(d){ return d.s === N[i].s && d.f === N[i].f; }); });
+    if (inside && idx <= (sh.k2 != null ? sh.k2 : idx)){
+      sh.el.classList.add("on");
+      o.notes.forEach(function(i){ (sh.dotEls || []).forEach(function(d){ if (d.s === N[i].s && d.f === N[i].f) d.el.classList.add("now"); }); });
+    } else sh = null;
+  }
+  lastPaint = {now: now, held: held, col: c, shape: sh, line: o.line};
+  var b = BARS[o.bar]; document.getElementById("where").textContent = b[0] === 0 ? "Pickup" : "Bar " + b[0];
+  if (scroll && o.svg){
+    var r = o.svg.getBoundingClientRect(), vh = window.innerHeight, dock = 140;
+    if (r.top < 8 || r.bottom > vh - dock) window.scrollBy({top: r.top - Math.max(16, (vh - dock - r.height)/3), behavior: playing ? "smooth" : "auto"});
+  }
+  try { localStorage.setItem(STORE, JSON.stringify({k: idx, v: speed})); } catch(e){}
+}
+
+/* ---- sound: real guitar recordings, one per string and fret ---- */
+var ctx = null, live = [], byString = {};
+function audio(){
+  if (!ctx){ var AC = window.AudioContext || window.webkitAudioContext; if (!AC) return null; ctx = new AC({latencyHint: "interactive"}); }
+  if (ctx.state === "suspended") ctx.resume();
+  return ctx;
+}
+var Guitar = (function(){
+  var base = "../../assets/guitar/", man = null, manP = null, bufs = {}, loading = {};
+  function manifest(){ if (!manP) manP = fetch(base + "manifest.json").then(function(r){ return r.ok ? r.json() : null; }).then(function(j){ man = j; return j; }).catch(function(){ manP = null; return null; }); return manP; }
+  function pick(s, m){
+    var st = man && man.strings[s]; if (st && st[m]) return {s: s, m: m};
+    var best = null;
+    Object.keys(man ? man.strings : {}).forEach(function(k){ var t = man.strings[k]; Object.keys(t).forEach(function(nn){ nn = +nn; var d = Math.abs(nn - m) + (String(k) === String(s) ? 0 : 0.5); if (!best || d < best.d) best = {s: k, m: nn, d: d}; }); });
+    // the two low strings of an eight-string play the lowest guitar sound, tuned down
+    return best && (Math.abs(best.m - m) <= 5 || (s > 6 && m < best.m && best.m - m <= 12)) ? {s: best.s, m: best.m} : null;
+  }
+  function decode(c, ab){ return new Promise(function(res, rej){ var p = c.decodeAudioData(ab, res, rej); if (p && p.then) p.then(res, rej); }); }
+  function load(c, s, m){
+    var key = s + "/" + m; if (bufs[key]) return Promise.resolve(bufs[key]);
+    if (!loading[key]) loading[key] = fetch(base + "s" + s + "/" + m + ".mp3").then(function(r){ if (!r.ok) throw new Error("missing"); return r.arrayBuffer(); })
+      .then(function(ab){ return decode(c, ab); })
+      .then(function(buf){ var d = buf.getChannelData(0), pk = 0, i, n = Math.min(d.length, buf.sampleRate/2); for (i = 0; i < n; i++){ var v = Math.abs(d[i]); if (v > pk) pk = v; } for (i = 0; i < n && Math.abs(d[i]) < pk*0.05; i++); return (bufs[key] = {buf: buf, onset: Math.max(0, i/buf.sampleRate - 0.003), tune: (man.strings[s][m] || {}).tune || 0}); })
+      .catch(function(){ delete loading[key]; return null; });
+    return loading[key];
+  }
+  function want(c, list){ return manifest().then(function(){ if (!man) return; return Promise.all(list.map(function(x){ var p = pick(x.s, x.m); return p ? load(c, p.s, p.m) : null; })); }); }
+  function get(s, m){ if (!man) return null; var p = pick(s, m); var b = p && bufs[p.s + "/" + p.m]; return b ? {b: b, cents: (m - p.m)*100 + b.tune} : null; }
+  return {want: want, get: get};
+})();
+var busNode = null;
+function bus(c){
+  if (busNode) return busNode;
+  var input = c.createGain(), comp = c.createDynamicsCompressor(), wet = c.createGain(), conv = c.createConvolver();
+  comp.threshold.value = -14; comp.knee.value = 10; comp.ratio.value = 3; comp.attack.value = 0.003; comp.release.value = 0.25;
+  var len = Math.floor(c.sampleRate*1.4), ir = c.createBuffer(2, len, c.sampleRate);
+  for (var ch = 0; ch < 2; ch++){ var d = ir.getChannelData(ch), lp = 0, seed = 4321 + ch*999; for (var i = 0; i < len; i++){ seed = (seed*16807) % 2147483647; var t = i/c.sampleRate, n = (seed/2147483647)*2 - 1, k = 0.22 + 0.6*Math.exp(-t*2.8); lp += k*(n - lp); d[i] = t < 0.01 ? 0 : lp*Math.exp(-t*3.9); } }
+  conv.buffer = ir; wet.gain.value = 0.15;
+  input.connect(comp); input.connect(conv); conv.connect(wet); wet.connect(comp); comp.connect(c.destination);
+  return (busNode = input);
+}
+function pluck(c, n, at, ring, lvl){
+  var smp = Guitar.get(n.s, n.m), g = c.createGain(), dest = bus(c);
+  // a new note on a string stops the one ringing there
+  var prev = byString[n.s]; if (prev && prev.end > at){ try { prev.g.gain.cancelScheduledValues(at); prev.g.gain.setTargetAtTime(0, at, 0.015); } catch(e){} }
+  var skip = 0;
+  if (n.lg){ lvl *= 0.62; skip = 0.035; g.gain.setValueAtTime(0, at); g.gain.linearRampToValueAtTime(lvl, at + 0.008); }
+  else g.gain.setValueAtTime(lvl, at);
+  g.gain.setValueAtTime(lvl, at + ring); g.gain.setTargetAtTime(0, at + ring, 0.08);
+  g.connect(dest);
+  var src;
+  if (smp){ src = c.createBufferSource(); src.buffer = smp.b.buf; if (src.detune) src.detune.value = smp.cents; else src.playbackRate.value = Math.pow(2, smp.cents/1200); src.connect(g); src.start(at, smp.b.onset + skip); src.stop(at + ring + 0.6); }
+  else { src = c.createOscillator(); src.type = "triangle"; src.frequency.value = 440*Math.pow(2, (n.m - 69)/12); var e = c.createGain(); e.gain.setValueAtTime(0.0001, at); e.gain.exponentialRampToValueAtTime(0.3, at + 0.005); e.gain.exponentialRampToValueAtTime(0.02, at + 1.4); src.connect(e); e.connect(g); src.start(at); src.stop(at + ring + 0.6); }
+  byString[n.s] = {g: g, end: at + ring};
+  live.push(src); src.onended = function(){ var i = live.indexOf(src); if (i >= 0) live.splice(i, 1); try { g.disconnect(); } catch(e){} };
+}
+function level(n){ return n.r === "t" ? 0.82 : n.r === "b" ? 0.7 : 0.5; }
+function soundOnset(k){
+  var c = audio(); if (!c) return;
+  var o = ONS[k];
+  var list = o.notes.map(function(i){ return {s: N[i].s, m: N[i].m}; });
+  Guitar.want(c, list).then(function(){
+    var at = c.currentTime + 0.02;
+    o.notes.forEach(function(i, j){ var n = N[i]; pluck(c, n, at + j*0.006, Math.max(0.35, (n.stop - n.t)/speed), level(n)); });
+  });
+  // the next few onsets, ready before they're needed
+  var ahead = []; for (var a = k + 1; a < Math.min(ONS.length, k + 12); a++) ONS[a].notes.forEach(function(i){ ahead.push({s: N[i].s, m: N[i].m}); });
+  Guitar.want(c, ahead);
+}
+
+/* ---- step, play, speed ---- */
+var speed = 1, playing = false, raf = 0, startAt = 0, t0 = 0;
+try { var sv2 = JSON.parse(localStorage.getItem(STORE) || "{}"); if (sv2.v) speed = sv2.v; } catch(e){}
+function setSpeed(v){
+  var was = playing; if (was) pause();
+  speed = v;
+  document.querySelectorAll("#speeds button").forEach(function(b){ b.setAttribute("aria-pressed", String(+b.dataset.v === v)); });
+  paint(false);
+  if (was) play();
+}
+function go(k, sound){
+  if (playing) pause();
+  idx = Math.max(0, Math.min(ONS.length - 1, k));
+  paint(true);
+  if (sound) soundOnset(idx);
+}
+function stopAll(){ var c = ctx; live.slice().forEach(function(s){ try { s.stop(); } catch(e){} }); live = []; byString = {}; }
+function play(){
+  var c = audio(); if (!c) return;
+  playing = true; document.getElementById("play").innerHTML = "&#10074;&#10074;"; document.getElementById("play").setAttribute("aria-label", "Pause");
+  var from = idx >= ONS.length - 1 ? 0 : idx; idx = from;
+  t0 = ONS[from].t;
+  var first = N.filter(function(n){ return n.t >= t0 && n.t < t0 + 6; }).map(function(n){ return {s: n.s, m: n.m}; });
+  Guitar.want(c, first).then(function(){
+    if (!playing) return;
+    startAt = c.currentTime + 0.12;
+    var rest = N.filter(function(n){ return n.t >= t0; }).map(function(n){ return {s: n.s, m: n.m}; });
+    Guitar.want(c, rest);
+    var i0 = ONS[from].notes[0];
+    // schedule in slices so the samples loading behind are in time
+    var next = i0;
+    function feed(){
+      if (!playing) return;
+      var horizon = (c.currentTime - startAt)*speed + t0 + 3;
+      while (next < N.length && N[next].t <= horizon){
+        var n = N[next], at = startAt + (n.t - t0)/speed;
+        if (at > c.currentTime - 0.01) pluck(c, n, at, Math.max(0.12, (n.stop - n.t)/speed), level(n));
+        next++;
+      }
+      if (next < N.length) feedTimer = setTimeout(feed, 250);
+    }
+    feed();
+    tick();
+  });
+}
+var feedTimer = 0;
+function tick(){
+  if (!playing) return;
+  var now = (ctx.currentTime - (ctx.outputLatency || ctx.baseLatency || 0) - startAt)*speed + t0;
+  var k = idx;
+  while (k + 1 < ONS.length && ONS[k + 1].t <= now + 0.01) k++;
+  if (k !== idx){ idx = k; paint(true); }
+  var lastEnd = N[N.length - 1].e;
+  if (now > lastEnd + 1){ pause(); return; }
+  raf = requestAnimationFrame(tick);
+}
+function pause(){
+  playing = false; cancelAnimationFrame(raf); clearTimeout(feedTimer);
+  stopAll();
+  var p = document.getElementById("play"); p.innerHTML = "&#9654;"; p.setAttribute("aria-label", "Play");
+}
+document.getElementById("next").addEventListener("click", function(){ go(idx + 1 < ONS.length ? idx + 1 : idx, true); });
+document.getElementById("back").addEventListener("click", function(){ go(idx - 1, true); });
+document.getElementById("play").addEventListener("click", function(){ if (playing) pause(); else play(); });
+document.getElementById("start").addEventListener("click", function(){ go(0, false); window.scrollTo({top: 0}); });
+document.querySelectorAll("#speeds button").forEach(function(b){ b.addEventListener("click", function(){ setSpeed(+b.dataset.v); }); });
+document.addEventListener("keydown", function(e){
+  if (e.target && /INPUT|TEXTAREA|SELECT/.test(e.target.tagName)) return;
+  if (e.key === "ArrowRight"){ e.preventDefault(); go(idx + 1, true); }
+  else if (e.key === "ArrowLeft"){ e.preventDefault(); go(idx - 1, true); }
+  else if (e.key === " "){ e.preventDefault(); if (playing) pause(); else play(); }
+});
+var rw = 0;
+window.addEventListener("resize", function(){ clearTimeout(rw); rw = setTimeout(function(){ var w = document.getElementById("score").clientWidth; if (Math.abs(w - lastW) > 4){ lastW = w; render(); } }, 150); });
+var lastW = document.getElementById("score").clientWidth;
+if (N.some(function(n){ return n.sl != null; })){
+  var kk = document.querySelector(".key");
+  if (kk){ var sp = document.createElement("span"); sp.innerHTML = '<svg class="slk" viewBox="0 0 22 10" aria-hidden="true"><path class="sl" d="M2 8 Q 11 1 20 8"/></svg>slur: hammer-on or pull-off'; kk.appendChild(sp); }
+}
+render();
+setSpeed(speed);
+})();
+</script>
+</body>
+</html>
