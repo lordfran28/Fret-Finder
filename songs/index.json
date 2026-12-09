@@ -1,6 +1,6 @@
 {
  "app": "Fret Finder",
- "generatedAt": "2026-12-09T14:16:04Z",
+ "generatedAt": "2026-12-09T15:16:21Z",
  "songs": [
   {
    "id": "i-wonder-whos-kissing-her-now",
@@ -676,6 +676,15 @@
    "kind": "arrangement",
    "instrument": "guitar",
    "addedAt": "2026-12-09T14:07:13Z"
+  },
+  {
+   "id": "love-comes-to-everyone",
+   "file": "songs/love-comes-to-everyone/",
+   "page": "songs/love-comes-to-everyone/",
+   "title": "Love Comes to Everyone",
+   "kind": "arrangement",
+   "instrument": "guitar",
+   "addedAt": "2026-12-09T15:13:12Z"
   }
  ]
 }
