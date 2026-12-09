@@ -151,3 +151,7 @@ Each mistake, why it happened, and the rule (and check) that prevents it. Newest
 ## 8 December 2026
 
 - **"Tab format" means the classical pages' format.** Deh vieni and the D minor minuet on eight strings were given the song pages' "Tab, note by note" box (`songtab.js`); he had asked for the format every classical piece is in (his example: Aguado's Minuetto, Op. 3 No. 8). *Why:* that page's source lived only inside locked pages, and a look-alike was written instead of copying it. *Rule:* a piece in tab is built from `tools/tabpage/template.html` (the Minuetto's page, word for word, drawing six or eight strings; 6/8 beamed in dotted quarters) with `tools/tabpage/tabpage.py`, and goes into the Classical section with `tools/classical.py add`. *Check:* the notes against the score before building (every note on the page, added notes named on it), then render at 390 px and press Play.
+
+## 9 December 2026
+
+- **The tab pages were made but the song list still opened diagrams.** The eight-string minuet and Deh vieni went into the Classical section in tab (8 December), and their entries in the song list kept opening the chord-diagram pages, so he found diagrams where he had asked for tab. *Rule:* when a song is made in tab, its song page opens in tab: `tools/tabpage/to_song.py` puts the tab page in `songs/SLUG/` (index.html for six strings, eight.html for eight, with the 8-strings box), and the diagram pages stay beside it, linked at the bottom. *Check:* open the song from the library with 8 strings ticked and unticked, at 390 px, and press Play.
