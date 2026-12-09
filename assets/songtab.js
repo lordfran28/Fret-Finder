@@ -27,6 +27,7 @@
 
     /* ---------- the song as notes: the page's items, read the way the page plays them ---------- */
     var NB = 6, bars = T.bars, EV = [], GR = [], STOPS = [];
+    var SOLO = !!document.querySelector('meta[name="ff-songtab"][content="on"]');
     /* an 8-string page (FF_TUNING or the song's tuning, low to high): every string gets its own line, name and sound */
     var TU = window.FF_TUNING || (DATA_.song && DATA_.song.tuning) || null;
     if (TU && (TU.length > 6 || TU.join(',') !== '40,45,50,55,59,64')) {
@@ -62,7 +63,17 @@
       function note(s, f, at, o) { EV.push({ bi: bi, x: at, t: tm(at), s: s, f: f, h: o && o.h || 0, k: o && o.k || "", c: o && o.c || "" }); }
       b.items.forEach(function (it) {
         var k = it[0], o = it[it.length - 1] && typeof it[it.length - 1] === "object" && !Array.isArray(it[it.length - 1]) ? it[it.length - 1] : {};
-        if (k === "X") { pend = it[1]; return; }
+        if (k === "X") {
+          pend = it[1];
+          /* a piece for the guitar alone: the bass and chord notes struck under the tune are the grip, named for its chord */
+          if (SOLO && it[3]) {
+            var xf = []; for (var q0 = 0; q0 < NB; q0++) xf.push(-1);
+            it[1].forEach(function (sf) { xf[NB - sf[0]] = sf[1]; });
+            var kp = []; for (var s1 = 1; s1 <= NB; s1++) if (xf[NB - s1] < 0) kp.push(s1);
+            GR.push({ bi: bi, x: x, t: tm(x), f: xf, c: it[3], keep: kp });
+          }
+          return;
+        }
         function bass() { if (pend) { pend.forEach(function (sf) { note(sf[0], sf[1], x, { k: "x" }); }); pend = null; } }
         if (k === "W") {
           if (o.damp) STOPS.push({ t: tm(x + (o.at || 0)) - 0.01, ss: o.damp });
@@ -445,7 +456,9 @@
     if (audioEl) audioEl.addEventListener("play", function () { if (!wrap.hidden) audioEl.pause(); });
     box.addEventListener("change", function () { setMode(box.checked); });
     window.__ffSongTabData = { steps: S.length, notes: EV.length, grips: DG.length, chunks: CH.length };
-    setMode(get(KMODE) === "1");
+    /* a page can open in tab (<meta name="ff-songtab" content="on">, a piece for guitar alone) until the choice is made on the device */
+    var dflt = document.querySelector('meta[name="ff-songtab"][content="on"]');
+    setMode(get(KMODE) === "1" || (get(KMODE) === null && !!dflt));
   }
   /* the page draws its bars first */
   function when() { if (document.querySelector('[id^="tb-"] .fbar')) start(); else setTimeout(when, 120); }

@@ -171,7 +171,7 @@
       items.forEach(function (it) {
         var k = it[0];
         if (k === "X") { px = it[1]; return; }
-        if (k === "W") { t += +it[1] || 0; return; }
+        if (k === "W") { if (px) { cb(t, col++, null, +it[1] || 0.5); px = null; } t += +it[1] || 0; return; }   // a bass struck on its own lights its own diagram
         if (k === "H") { cb(t, col++, null, 1); return; }
         if (k === "C") {
           px = null;
