@@ -29,7 +29,7 @@
     var NB = 6, bars = T.bars, EV = [], GR = [], STOPS = [];
     /* an 8-string page (FF_TUNING or the song's tuning, low to high): every string gets its own line, name and sound */
     var TU = window.FF_TUNING || (DATA_.song && DATA_.song.tuning) || null;
-    if (TU && TU.length > 6) {
+    if (TU && (TU.length > 6 || TU.join(',') !== '40,45,50,55,59,64')) {
       NB = TU.length; OPEN = {}; SNAME = [""];
       var PCN = ["C", "C#", "D", "D#", "E", "F", "F#", "G", "G#", "A", "A#", "B"];
       for (var s9 = 1; s9 <= NB; s9++) { OPEN[s9] = TU[NB - s9]; SNAME.push(s9 === 1 ? "high E" : s9 >= 6 ? "low " + PCN[TU[NB - s9] % 12] : PCN[TU[NB - s9] % 12]); }
