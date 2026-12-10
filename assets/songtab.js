@@ -48,6 +48,7 @@
         if (k === "W") x += it[1]; else if (k === "K") x += it[3].reduce(function (a, h) { return a + h[0]; }, 0);
         else if (k === "C" || k === "T") x += it[3]; else if (k === "R" || k === "P") x += it[2].reduce(function (a, d) { return a + d; }, 0);
         else if (k === "Y") x += it[3].reduce(function (a, d) { return a + d; }, 0);
+        else if (k === "H" && typeof it[2] === "number") x += it[2];
       });
       return x;
     }
@@ -114,7 +115,7 @@
           return;
         }
         if (k === "Y") { bass(); it[2].forEach(function (tri, j) { [3, 2, 1].forEach(function (s, q) { if (tri[q] >= 0) note(s, tri[q], x, { c: it[1] }); }); x += it[3][j]; }); return; }
-        if (k === "H") { it[1].forEach(function (sf) { EV.push({ bi: bi, x: x, t: tm(x), s: sf[0], f: 0, h: sf[1], k: "harm" }); }); return; }
+        if (k === "H") { bass(); it[1].forEach(function (sf) { EV.push({ bi: bi, x: x, t: tm(x), s: sf[0], f: 0, h: sf[1], k: "harm" }); }); if (typeof it[2] === "number") x += it[2]; return; }   // a harmonic takes its beats like any note
         if (k === "D") { STOPS.push({ t: tm(x) - 0.01, ss: ALL }); }
       });
     });

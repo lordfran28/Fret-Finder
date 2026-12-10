@@ -163,7 +163,7 @@
         var k = it[0];
         if (k === "X") { px = it[1]; return; }
         if (k === "W") { if (px) { cb(t, col++, null, +it[1] || 0.5); px = null; } t += +it[1] || 0; return; }   // a bass struck on its own lights its own diagram
-        if (k === "H") { cb(t, col++, null, 1); return; }
+        if (k === "H") { px = null; cb(t, col++, null, 1); if (typeof it[2] === "number") t += it[2]; return; }
         if (k === "C") {
           px = null;
           var sk = (it[4] && it[4].skip) || [], idxC = it[2].map(function (x, i) { return x >= 0 && sk.indexOf(NSTR - i) < 0 ? i : -1; }).filter(function (i) { return i >= 0; });
