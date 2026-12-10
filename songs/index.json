@@ -1,6 +1,6 @@
 {
  "app": "Fret Finder",
- "generatedAt": "2026-12-10T06:46:27Z",
+ "generatedAt": "2026-12-10T06:52:03Z",
  "songs": [
   {
    "id": "i-wonder-whos-kissing-her-now",
@@ -712,6 +712,15 @@
    "kind": "arrangement",
    "instrument": "guitar",
    "addedAt": "2026-12-10T06:42:29Z"
+  },
+  {
+   "id": "i-dont-want-to-set-the-world-on-fire",
+   "file": "songs/i-dont-want-to-set-the-world-on-fire/",
+   "page": "songs/i-dont-want-to-set-the-world-on-fire/",
+   "title": "I Don’t Want to Set the World on Fire",
+   "kind": "arrangement",
+   "instrument": "guitar",
+   "addedAt": "2026-12-10T06:49:42Z"
   }
  ]
 }
