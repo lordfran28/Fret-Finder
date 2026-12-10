@@ -1,6 +1,6 @@
 {
  "app": "Fret Finder",
- "generatedAt": "2026-12-09T15:16:21Z",
+ "generatedAt": "2026-12-10T06:28:02Z",
  "songs": [
   {
    "id": "i-wonder-whos-kissing-her-now",
@@ -685,6 +685,15 @@
    "kind": "arrangement",
    "instrument": "guitar",
    "addedAt": "2026-12-09T15:13:12Z"
+  },
+  {
+   "id": "deborahs-theme",
+   "file": "songs/deborahs-theme/",
+   "page": "songs/deborahs-theme/",
+   "title": "Deborah’s Theme",
+   "kind": "arrangement",
+   "instrument": "guitar",
+   "addedAt": "2026-12-10T06:27:08Z"
   }
  ]
 }
