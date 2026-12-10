@@ -1,6 +1,6 @@
 {
  "app": "Fret Finder",
- "generatedAt": "2026-12-10T23:04:02Z",
+ "generatedAt": "2026-12-10T23:44:31Z",
  "songs": [
   {
    "id": "i-wonder-whos-kissing-her-now",
@@ -784,6 +784,15 @@
    "kind": "arrangement",
    "instrument": "guitar",
    "addedAt": "2026-12-10T23:02:00Z"
+  },
+  {
+   "id": "monteverdi-lamento-della-ninfa",
+   "file": "songs/monteverdi-lamento-della-ninfa/",
+   "page": "songs/monteverdi-lamento-della-ninfa/",
+   "title": "Monteverdi – Lamento della Ninfa",
+   "kind": "arrangement",
+   "instrument": "guitar",
+   "addedAt": "2026-12-10T23:42:22Z"
   }
  ]
 }
