@@ -1,6 +1,6 @@
 {
  "app": "Fret Finder",
- "generatedAt": "2026-12-10T22:08:41Z",
+ "generatedAt": "2026-12-10T22:18:42Z",
  "songs": [
   {
    "id": "i-wonder-whos-kissing-her-now",
@@ -757,6 +757,15 @@
    "kind": "arrangement",
    "instrument": "guitar",
    "addedAt": "2026-12-10T22:05:32Z"
+  },
+  {
+   "id": "cesti-si-mantiene-il-mio-amor",
+   "file": "songs/cesti-si-mantiene-il-mio-amor/",
+   "page": "songs/cesti-si-mantiene-il-mio-amor/",
+   "title": "Cesti – Si mantiene il mio amor",
+   "kind": "arrangement",
+   "instrument": "guitar",
+   "addedAt": "2026-12-10T22:16:33Z"
   }
  ]
 }
