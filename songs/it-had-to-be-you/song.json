@@ -5,8 +5,14 @@
  "files": [
   "index.html",
   "ihtby-guitar.mp3",
-  "ihtby-guitar-trumpet.mp3"
+  "ihtby-tune.mp3.locked",
+  "eight.html",
+  "ihtby-guitar-8.mp3",
+  "ihtby-tune-8.mp3.locked",
+  "first.html",
+  "ihtby-guitar-trumpet.mp3",
+  "ihtby-first-guitar.mp3"
  ],
- "source": "https://claude.ai/artifact/6BtQavYFM9hSJ2Me5QAkE2",
+ "source": "The published lead sheet (Isham Jones and Gus Kahn, 1924), in D flat",
  "addedAt": "2026-11-01"
 }
