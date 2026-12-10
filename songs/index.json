@@ -1,6 +1,6 @@
 {
  "app": "Fret Finder",
- "generatedAt": "2026-12-10T15:55:41Z",
+ "generatedAt": "2026-12-10T16:42:57Z",
  "songs": [
   {
    "id": "i-wonder-whos-kissing-her-now",
@@ -730,6 +730,15 @@
    "kind": "arrangement",
    "instrument": "guitar",
    "addedAt": "2026-12-10T15:53:10Z"
+  },
+  {
+   "id": "glinka-ya-pomnyu-chudnoe-mgnovenye",
+   "file": "songs/glinka-ya-pomnyu-chudnoe-mgnovenye/",
+   "page": "songs/glinka-ya-pomnyu-chudnoe-mgnovenye/",
+   "title": "Glinka – Я помню чудное мгновенье",
+   "kind": "arrangement",
+   "instrument": "guitar",
+   "addedAt": "2026-12-10T16:40:18Z"
   }
  ]
 }
