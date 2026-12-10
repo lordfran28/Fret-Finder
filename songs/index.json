@@ -1,6 +1,6 @@
 {
  "app": "Fret Finder",
- "generatedAt": "2026-12-10T22:53:11Z",
+ "generatedAt": "2026-12-10T23:04:02Z",
  "songs": [
   {
    "id": "i-wonder-whos-kissing-her-now",
@@ -775,6 +775,15 @@
    "kind": "arrangement",
    "instrument": "guitar",
    "addedAt": "2026-12-10T22:51:50Z"
+  },
+  {
+   "id": "from-the-heart-of-me",
+   "file": "songs/from-the-heart-of-me/",
+   "page": "songs/from-the-heart-of-me/",
+   "title": "From the Heart of Me",
+   "kind": "arrangement",
+   "instrument": "guitar",
+   "addedAt": "2026-12-10T23:02:00Z"
   }
  ]
 }
