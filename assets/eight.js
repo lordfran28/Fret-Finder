@@ -19,7 +19,9 @@
   /* An 8-string classical headstock, from his photo (the full-size one), engraved: lines along the neck whose weight follows the shade, cut out of
      the photo's background. The file is the lines alone; the page's ink colours them, so it prints in either theme. */
   var PIC = "../../assets/eight-headstock-engraved.png";
-  var css = ".ff-eight{display:inline-flex;align-items:center;gap:7px;margin-left:auto;font:inherit;font-size:.95em;cursor:pointer;" +
+  var css = /* a card grows with its fret line (eight strings and two-digit frets make it long) and the row wraps; the drawing keeps one size */
+    "html .fbar .step{width:auto;min-width:90px}html .fbar .step svg.dg{width:87px;justify-self:center}" +
+    ".ff-eight{display:inline-flex;align-items:center;gap:7px;margin-left:auto;font:inherit;font-size:.95em;cursor:pointer;" +
     "white-space:nowrap;user-select:none}" +
     ".ff-eight input{-webkit-appearance:none;appearance:none;width:.95em;height:.95em;margin:0;cursor:pointer;flex:none;" +
     "border:1.5px solid var(--muted,#6A5546);border-radius:2px;background:transparent;transition:background-color .25s ease,border-color .25s ease}" +
