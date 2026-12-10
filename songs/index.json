@@ -1,6 +1,6 @@
 {
  "app": "Fret Finder",
- "generatedAt": "2026-12-10T06:40:18Z",
+ "generatedAt": "2026-12-10T06:46:27Z",
  "songs": [
   {
    "id": "i-wonder-whos-kissing-her-now",
@@ -703,6 +703,15 @@
    "kind": "arrangement",
    "instrument": "guitar",
    "addedAt": "2026-12-10T06:39:14Z"
+  },
+  {
+   "id": "we-three",
+   "file": "songs/we-three/",
+   "page": "songs/we-three/",
+   "title": "We Three (My Echo, My Shadow and Me)",
+   "kind": "arrangement",
+   "instrument": "guitar",
+   "addedAt": "2026-12-10T06:42:29Z"
   }
  ]
 }
