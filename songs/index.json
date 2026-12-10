@@ -1,6 +1,6 @@
 {
  "app": "Fret Finder",
- "generatedAt": "2026-12-10T22:18:42Z",
+ "generatedAt": "2026-12-10T22:53:11Z",
  "songs": [
   {
    "id": "i-wonder-whos-kissing-her-now",
@@ -766,6 +766,15 @@
    "kind": "arrangement",
    "instrument": "guitar",
    "addedAt": "2026-12-10T22:16:33Z"
+  },
+  {
+   "id": "it-must-have-been-the-roses",
+   "file": "songs/it-must-have-been-the-roses/",
+   "page": "songs/it-must-have-been-the-roses/",
+   "title": "It Must Have Been the Roses",
+   "kind": "arrangement",
+   "instrument": "guitar",
+   "addedAt": "2026-12-10T22:51:50Z"
   }
  ]
 }
