@@ -55,7 +55,12 @@
     else p.parentNode.insertBefore(c, p.nextSibling);
     ctls.push(c); render();
   }
-  function scan() { style(); Array.prototype.forEach.call(document.querySelectorAll("audio"), attach); }
+  var fetched = false;
+  function ahead() {                 // the page's first track is fetched ahead, so Play starts it at once instead of after a wait
+    if (fetched) return; var a = document.querySelector("audio[src]"); if (!a) return; fetched = true;
+    if (a.preload === "metadata" && !/^blob:/.test(a.getAttribute("src") || "")) setTimeout(function () { try { if (a.paused && a.readyState < 3) a.preload = "auto"; } catch (e) {} }, 1500);
+  }
+  function scan() { style(); Array.prototype.forEach.call(document.querySelectorAll("audio"), attach); ahead(); }
   function start() {
     scan();
     // Only when a player has just been added, not after every change to the page.

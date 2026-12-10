@@ -17,6 +17,8 @@
     "svg .ff-on{fill:var(--ff-ring)!important;stroke:var(--ff-edge)!important;stroke-width:1.4px!important;transform-box:fill-box;transform-origin:center;transform:scale(1.22)}",
     /* A lit dot changes colour and size at once and stays so while its note sounds. It used to swell and throw a halo:
        on a phone that redrew the diagram on every frame, all through the song, and the sound and the page fell behind. */
+    /* each bar is drawn on its own: a dot lighting in one bar no longer makes the phone look at the whole page again */
+    ".fbar,.st-fr{contain:layout paint style}",
     ".step.ff-now{background:var(--accent-soft,rgba(192,57,43,.12))}",
     /* the page's own play buttons light a whole chord: its dots ring with it */
     ".step.on svg circle.dot,.step.on svg circle.root,.step.on svg circle.open,.step.on svg rect.bar,svg circle.rdot.on,.cp-card.on svg circle.d,.cp-card.on svg circle.dr,.cp-card.on svg circle.dl{fill:var(--ff-ring);stroke:var(--ff-edge);stroke-width:1.4px;transform-box:fill-box;transform-origin:center;transform:scale(1.22)}",
