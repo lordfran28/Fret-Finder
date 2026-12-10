@@ -205,10 +205,33 @@
       return a;
     });
     var out = [], f = [0, 0, 0, 0, 0, 0];
-    (function rec(i) {
+    // The search drops a branch as soon as check() could no longer pass it. Each test here is one of check()'s own,
+    // applied early: the four-fret span, at most one muted string inside the grip, no more sounding strings than
+    // allowed, and enough strings left for the chord's missing notes. (Without them the search tried every fret on
+    // every string for every diagram on the page, and the page crawled, worst of all on eight strings.)
+    var need = 0, pcBit = OPEN.map(function (o, i) { return opt[i].map(function (x) { return x < 0 ? 0 : 1 << ((o + x) % 12); }); });
+    Object.keys(pcs).forEach(function (k) { need |= 1 << (+k); });
+    function bits(v) { var c = 0; while (v) { v &= v - 1; c++; } return c; }
+    var cap6 = Math.min(6, cnt + 1);
+    (function rec(i, lo, hi, got, nOn, first, prev, inner) {
       if (i === NSTR) { check(f.slice()); return; }
-      for (var j = 0; j < opt[i].length; j++) { f[i] = opt[i][j]; rec(i + 1); }
-    })(0);
+      var left = NSTR - i - 1;
+      for (var j = 0; j < opt[i].length; j++) {
+        var x = opt[i][j], l = lo, h = hi, g = got, n = nOn, fs = first, pv = prev, inn = inner;
+        if (x >= 0) {
+          if (x > 0) { if (x < l) l = x; if (x > h) h = x; if (h - l > 4) continue; }
+          if (n >= 1) {
+            var gap = i - pv - 1;
+            if (!(n === 1 && EXTRA && fs < EXTRA && i - fs <= EXTRA + 2)) inn += gap;
+            if (inn > 1) continue;
+          } else fs = i;
+          n++; pv = i; g |= pcBit[i][j];
+          if (n > ((EXTRA && fs < EXTRA) ? NSTR : cap6)) continue;
+        }
+        if (bits(need & ~g) > left) continue;
+        f[i] = x; rec(i + 1, l, h, g, n, fs, pv, inn);
+      }
+    })(0, 99, 0, 0, 0, -1, -1, 0);
     function check(f) {
       var ns = notes(f), on = [];
       ns.forEach(function (m, i) { if (m !== null) on.push(i); });
@@ -522,11 +545,25 @@
         var want = saved[mark];
         for (var j = 1; j < list.length; j++) if (fstr(list[j].f) + "|" + (list[j].name || "") === want) { show(j, false); break; }
       } else {
-        // the count shows once the list is known, without slowing the page down
-        (window.requestIdleCallback || function (fn) { return setTimeout(fn, 200); })(function () { build(); num.textContent = "1/" + list.length; });
+        // the count shows once the list is known. The list is only worked out for diagrams on or near the screen:
+        // working it out for every diagram of a long page kept a phone busy for minutes and made playing stutter
+        lazy(step, function () { build(); num.textContent = "1/" + list.length; });
       }
     });
     return true;
+  }
+  var idle = window.requestIdleCallback || function (fn) { return setTimeout(fn, 200); };
+  var lazyFns = [], lazyIO = null;
+  function lazy(el, fn) {
+    if (!window.IntersectionObserver) { idle(fn); return; }
+    if (!lazyIO) lazyIO = new IntersectionObserver(function (es) {
+      es.forEach(function (e) {
+        if (!e.isIntersecting) return;
+        lazyIO.unobserve(e.target);
+        for (var i = 0; i < lazyFns.length; i++) if (lazyFns[i][0] === e.target) { idle(lazyFns[i][1]); lazyFns.splice(i, 1); break; }
+      });
+    }, { rootMargin: "900px 0px" });
+    lazyFns.push([el, fn]); lazyIO.observe(el);
   }
   // the page draws its diagrams itself, sometimes a moment after loading: wait for them
   var tries = 0;

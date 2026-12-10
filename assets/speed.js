@@ -58,8 +58,12 @@
   function scan() { style(); Array.prototype.forEach.call(document.querySelectorAll("audio"), attach); }
   function start() {
     scan();
+    // Only when a player has just been added, not after every change to the page.
     if (window.MutationObserver) new MutationObserver(function (ms) {
-      for (var i = 0; i < ms.length; i++) if (ms[i].addedNodes.length) { scan(); break; }
+      for (var i = 0; i < ms.length; i++) for (var j = 0, a = ms[i].addedNodes; j < a.length; j++) {
+        var n = a[j]; if (n.nodeType !== 1) continue;
+        if (n.tagName === "AUDIO" || (n.querySelector && n.querySelector("audio"))) { scan(); return; }
+      }
     }).observe(document.body, { childList: true, subtree: true });
   }
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", start); else start();

@@ -176,7 +176,14 @@
   }
   function start() {
     tidy(); keyRow();
-    if (window.MutationObserver) new MutationObserver(function () { tidy(); keyRow(); }).observe(document.body, { childList: true, subtree: true });
+    // Only when a track or a locked button has just been added. (This used to search the whole page after every
+    // change to it, and a page that lights its dots changes many times a second.)
+    if (window.MutationObserver) new MutationObserver(function (ms) {
+      for (var i = 0; i < ms.length; i++) for (var j = 0, a = ms[i].addedNodes; j < a.length; j++) {
+        var n = a[j]; if (n.nodeType !== 1) continue;
+        if ((n.matches && n.matches("audio,[data-locked]")) || (n.querySelector && n.querySelector("audio,[data-locked]"))) { tidy(); keyRow(); return; }
+      }
+    }).observe(document.body, { childList: true, subtree: true });
   }
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", start); else start();
 })();

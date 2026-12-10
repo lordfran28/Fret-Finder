@@ -15,11 +15,11 @@
     "@keyframes ff-ring{0%{transform:scale(1)}30%{transform:scale(1.6)}100%{transform:scale(1.18)}}",
     "@keyframes ff-halo{0%{opacity:.7;transform:scale(1)}100%{opacity:0;transform:scale(2.6)}}",
     "svg .ff-on{fill:var(--ff-ring)!important;stroke:var(--ff-edge)!important;stroke-width:1.4px!important;transform-box:fill-box;transform-origin:center;transform:scale(1.22)}",
-    "svg .ff-ring{animation:ff-ring .45s ease-out}",
-    "svg .ff-halo{fill:none;stroke:var(--ff-ring);stroke-width:2;transform-box:fill-box;transform-origin:center;animation:ff-halo .6s ease-out forwards;pointer-events:none}",
+    /* A lit dot changes colour and size at once and stays so while its note sounds. It used to swell and throw a halo:
+       on a phone that redrew the diagram on every frame, all through the song, and the sound and the page fell behind. */
     ".step.ff-now{background:var(--accent-soft,rgba(192,57,43,.12))}",
     /* the page's own play buttons light a whole chord: its dots ring with it */
-    ".step.on svg circle.dot,.step.on svg circle.root,.step.on svg circle.open,.step.on svg rect.bar,svg circle.rdot.on,.cp-card.on svg circle.d,.cp-card.on svg circle.dr,.cp-card.on svg circle.dl{fill:var(--ff-ring);stroke:var(--ff-edge);stroke-width:1.4px;transform-box:fill-box;transform-origin:center;animation:ff-ring .45s ease-out}",
+    ".step.on svg circle.dot,.step.on svg circle.root,.step.on svg circle.open,.step.on svg rect.bar,svg circle.rdot.on,.cp-card.on svg circle.d,.cp-card.on svg circle.dr,.cp-card.on svg circle.dl{fill:var(--ff-ring);stroke:var(--ff-edge);stroke-width:1.4px;transform-box:fill-box;transform-origin:center;transform:scale(1.22)}",
     "svg text.ff-tab-on{fill:var(--ff-edge)!important;font-weight:800;paint-order:stroke;stroke:var(--ff-ring);stroke-width:3px;stroke-linejoin:round}",
     "@media (prefers-reduced-motion:reduce){svg .ff-ring,svg .ff-halo,.step.on svg circle,svg circle.rdot.on{animation:none!important}}"
   ].join("\n");
@@ -86,18 +86,7 @@
   }).observe(document.body, { childList: true, subtree: true });
 
   /* ---------- ringing dots while the track plays ---------- */
-  function ring(el) {
-    el.classList.remove("ff-ring");
-    void el.getBoundingClientRect();
-    el.classList.add("ff-on", "ff-ring");
-    if (el.tagName.toLowerCase() === "circle" && el.parentNode) {
-      var h = document.createElementNS("http://www.w3.org/2000/svg", "circle");
-      h.setAttribute("cx", el.getAttribute("cx")); h.setAttribute("cy", el.getAttribute("cy")); h.setAttribute("r", el.getAttribute("r"));
-      h.setAttribute("class", "ff-halo");
-      el.parentNode.appendChild(h);
-      setTimeout(function () { if (h.parentNode) h.parentNode.removeChild(h); }, 650);
-    }
-  }
+  function ring(el) { el.classList.add("ff-on", "ff-ring"); }
   // Follows one audio player: every event {t, e} that is sounding has its dots lit; each new one rings.
   function follow(audio, ev, targets) {
     if (!audio || !ev.length) return;
@@ -224,8 +213,15 @@
       svg.__ffDots = out;
       return out;
     }
+    var markCache = {};
+    function marked(mark) {            // the page is searched once for each mark, not once for every note that sounds
+      var c = markCache[mark];
+      if (c) { for (var i = 0; i < c.length; i++) if (!c[i].isConnected) { c = null; break; } }
+      if (!c || !c.length) c = markCache[mark] = Array.prototype.slice.call(document.querySelectorAll('[data-mark~="' + mark + '"]'));
+      return c;
+    }
     function targets(ev) {
-      var els = Array.prototype.slice.call(document.querySelectorAll('[data-mark~="' + ev.mark + '"]'));
+      var els = marked(ev.mark);
       var dots = els.filter(function (e) { return e.tagName.toLowerCase() === "circle"; });
       var steps = els.filter(function (e) { return e.classList && e.classList.contains("step"); });
       if (!dots.length) steps.forEach(function (stp) {

@@ -318,14 +318,16 @@
       tb.hidden = on; if (pattern) pattern.hidden = on; if (player) player.hidden = on; wrap.hidden = !on;
       if (headH) headH.textContent = on ? "The whole song, note by note" : headHTxt;
       if (headP) headP.textContent = on ? "Every note in tab, on its string and fret, with how long it lasts in beats under it and a diagram wherever the hand takes a new grip. Back and Next play one note at a time; tap a note to start there." : headTxt;
-      if (on) { if (audioEl && !audioEl.paused) audioEl.pause(); ensure(); requestAnimationFrame(rows); go(pos, false, false); }
+      if (on) { if (audioEl && !audioEl.paused) audioEl.pause(); ensure(); requestAnimationFrame(rows); go(pos, false, false);
+        var w = [], seen = {}, k, q; for (k = 0; k < S.length; k++) { var st = S[(pos + k) % S.length]; for (q = 0; q < st.notes.length; q++) { var nn = st.notes[q], kk = nn.s + "/" + nn.m; if (!seen[kk]) { seen[kk] = 1; w.push(nn); } } }
+        Guitar.warm(w); room(48000); }
       else stop();
     }
 
     /* ---------- sound: the guitar recordings ---------- */
     var ctx = null, live = [];
     function ac() {
-      if (!ctx) { var AC = window.AudioContext || window.webkitAudioContext; if (!AC) return null; try { if (navigator.audioSession) navigator.audioSession.type = "playback"; } catch (e) { /* older browsers */ } ctx = new AC({ latencyHint: "playback" }); }
+      if (!ctx) { var AC = window.AudioContext || window.webkitAudioContext; if (!AC) return null; try { if (navigator.audioSession) navigator.audioSession.type = "playback"; } catch (e) { /* older browsers */ } ctx = new AC({ latencyHint: "interactive" }); }   // "playback" let a phone hold the sound back a quarter second: late to start, late to stop
       if (ctx.state === "suspended") ctx.resume();
       return ctx;
     }
@@ -341,7 +343,13 @@
         Object.keys(man ? man.strings : {}).forEach(function (k) { Object.keys(man.strings[k]).forEach(function (n) { n = +n; var d = Math.abs(n - m) + (String(k) === String(s) ? 0 : 0.5); if (!best || d < best.d) best = { s: k, m: n, d: d }; }); });
         return best && (Math.abs(best.m - m) <= 4 || (s > 6 && m < best.m && best.m - m <= 12)) ? { s: best.s, m: best.m } : null;   // the two low strings play the lowest guitar sound, tuned down
       }
-      function decode(c, ab) { return new Promise(function (res, rej) { var p = c.decodeAudioData(ab, res, rej); if (p && p.then) p.then(res, rej); }); }
+      var dec = null;
+      function decoder(c) {                    // the sounds can be made ready before the first tap: this decoder needs none
+        if (c) return c;
+        if (!dec) { var OC = window.OfflineAudioContext || window.webkitOfflineAudioContext; try { dec = OC ? new OC(1, 1, 44100) : null; } catch (e) { dec = null; } }
+        return dec;
+      }
+      function decode(c, ab) { c = decoder(c); return new Promise(function (res, rej) { if (!c) { rej(new Error("no decoder")); return; } var p = c.decodeAudioData(ab, res, rej); if (p && p.then) p.then(res, rej); }); }
       function load(c, s, m) {
         var key = s + "/" + m; if (bufs[key]) return Promise.resolve(bufs[key]);
         if (!loading[key]) loading[key] = fetch(base + "s" + s + "/" + m + ".mp3").then(function (r) { if (!r.ok) throw new Error("missing"); return r.arrayBuffer(); })
@@ -351,16 +359,52 @@
         return loading[key];
       }
       function want(c, list) { return manifest().then(function () { if (!man) return; return Promise.all(list.map(function (x) { var p = pk(x.s, x.m); return p ? load(c, p.s, p.m) : null; })); }); }
-      function get(s, m) { if (!man) return null; var p = pk(s, m); var b = p && bufs[p.s + "/" + p.m]; return b ? { b: b, cents: (m - p.m) * 100 + b.tune } : null; }
-      return { want: want, get: get };
+      function get(s, m) {
+        if (!man) return null; var p = pk(s, m); var b = p && bufs[p.s + "/" + p.m]; if (b) return { b: b, cents: (m - p.m) * 100 + b.tune };
+        var best = null, bd = 99;              // its own sound is not ready yet: the nearest one that is, tuned to the note, never a beep
+        for (var k in bufs) { var q = k.split("/"), d = Math.abs(+q[1] - m) + (q[0] === String(s) ? 0 : 0.5); if (d < bd) { bd = d; best = k; } }
+        return best && bd <= 7.5 ? { b: bufs[best], cents: (m - +best.split("/")[1]) * 100 + bufs[best].tune } : null;
+      }
+      /* Getting every sound of the piece ready one after another, in the page's spare moments, so that Play starts at once
+         and nothing is being unpacked while the music runs. */
+      var queue = [], busy = 0, paused = false;
+      function pump() {
+        while (busy < 3 && !paused && queue.length) {
+          var x = queue.shift(), p = man && pk(x.s, x.m);
+          if (!p || bufs[p.s + "/" + p.m]) continue;
+          busy++;
+          load(null, p.s, p.m).then(function () { busy--; setTimeout(pump, 8); });
+        }
+      }
+      function warm(list) { manifest().then(function () { if (!man) return; queue = list.slice(); pump(); }); }
+      function hold(on) { paused = on; if (!on) pump(); }
+      return { want: want, get: get, warm: warm, hold: hold };
     })();
+    var rooms = {};
+    function room(sr, done) {                  // the room's echo, worked out a little at a time so the page never stops for it
+      var R = rooms[sr];
+      if (!R) {
+        var len = Math.floor(sr * 1.6); R = rooms[sr] = { d: [new Float32Array(len), new Float32Array(len)], ready: false, cbs: [] };
+        var ch = 0, i = 0, lp = 0, seed = 4321;
+        (function part() {
+          var d = R.d[ch], end = Math.min(len, i + 6000);
+          for (; i < end; i++) { seed = (seed * 16807) % 2147483647; var t = i / sr, nz = (seed / 2147483647) * 2 - 1, k = 0.22 + 0.6 * Math.exp(-t * 2.8); lp += k * (nz - lp); d[i] = t < 0.01 ? 0 : lp * Math.exp(-t * 3.9); }
+          if (i >= len) { ch++; i = 0; lp = 0; seed = 4321 + 999; }
+          if (ch < 2) setTimeout(part, 4); else { R.ready = true; R.cbs.forEach(function (f) { f(R); }); R.cbs = []; }
+        })();
+      }
+      if (done) { if (R.ready) done(R); else R.cbs.push(done); }
+    }
     function bus(c) {
       if (c.__stBus) return c.__stBus;
-      var input = c.createGain(), comp = c.createDynamicsCompressor(), wet = c.createGain(), conv = c.createConvolver();
+      var input = c.createGain(), comp = c.createDynamicsCompressor(), wet = c.createGain();
       comp.threshold.value = -14; comp.knee.value = 10; comp.ratio.value = 3; comp.attack.value = 0.003; comp.release.value = 0.25;
-      var len = Math.floor(c.sampleRate * 1.6), ir = c.createBuffer(2, len, c.sampleRate);
-      for (var ch = 0; ch < 2; ch++) { var d = ir.getChannelData(ch), lp = 0, seed = 4321 + ch * 999; for (var i = 0; i < len; i++) { seed = (seed * 16807) % 2147483647; var t = i / c.sampleRate, nz = (seed / 2147483647) * 2 - 1, k = 0.22 + 0.6 * Math.exp(-t * 2.8); lp += k * (nz - lp); d[i] = t < 0.01 ? 0 : lp * Math.exp(-t * 3.9); } }
-      conv.buffer = ir; wet.gain.value = 0.17; input.connect(comp); input.connect(conv); conv.connect(wet); wet.connect(comp); comp.connect(c.destination);
+      var out = c.createGain(); c.__stOut = out;
+      wet.gain.value = 0.17; input.connect(comp); wet.connect(comp); comp.connect(out); out.connect(c.destination);
+      room(c.sampleRate, function (R) {
+        var ir = c.createBuffer(2, R.d[0].length, c.sampleRate); ir.getChannelData(0).set(R.d[0]); ir.getChannelData(1).set(R.d[1]);
+        var conv = c.createConvolver(); conv.buffer = ir; input.connect(conv); conv.connect(wet);
+      });
       return (c.__stBus = input);
     }
     var LVL = { t: 1, b: 0.82, i: 0.55 };
@@ -373,6 +417,8 @@
       src.onended = function () { var i = live.indexOf(src); if (i >= 0) live.splice(i, 1); };
     }
     function hush() { var c = ctx; if (!c) return; var t = c.currentTime; live.forEach(function (x) { try { x.stop(t + 0.08); } catch (e) { /* already stopped */ } }); live = []; }
+    function quiet() { var c = ctx; if (!c || !c.__stOut) return; var g = c.__stOut.gain, t = c.currentTime; g.cancelScheduledValues(t); g.setTargetAtTime(0, t, 0.03); }      // Pause: silence now
+    function loud() { var c = ctx; if (!c || !c.__stOut) return; var g = c.__stOut.gain, t = c.currentTime; g.cancelScheduledValues(t); g.setValueAtTime(1, t); }
 
     /* ---------- stepping and playing ---------- */
     var pos = Math.min(S.length - 1, Math.max(0, parseInt(get(KPOS) || "0", 10) || 0));
@@ -381,6 +427,7 @@
     function rateUi() { wrap.querySelectorAll(".st-rate button").forEach(function (b) { b.setAttribute("aria-pressed", +b.getAttribute("data-r") === rate ? "true" : "false"); }); }
     rateUi();
     function chunkOf(i) { for (var j = 0; j < CH.length; j++) if (i >= CH[j].s0 && i < CH[j].s1) return j; return 0; }
+    var lastRow = -1;
     function show(i, scroll) {
       var sp = S[i]; if (!sp) return;
       if (litCol) litCol.classList.remove("now");
@@ -394,15 +441,16 @@
       if (svg) sp.notes.forEach(function (n) { if (n.h) return; var d = svg.querySelector('[data-k="' + n.s + ":" + n.f + '"]'); if (d) { d.classList.add("on"); litDots.push(d); } });
       var b = FR[sp.bi].bar, beat = Math.floor(sp.x + 1e-6) + 1;
       at.innerHTML = "<b>Bar " + esc(b.label) + "</b>, beat " + beat + (sp.c ? " · " + esc(disp(sp.c)) : "");
-      if (scroll) {
-        var el = frEls[chunkOf(i)]; if (el) { var r = el.getBoundingClientRect(), top = wrap.querySelector(".st-ctl").getBoundingClientRect().bottom + 8;
+      var row = chunkOf(i), moved = row !== lastRow; lastRow = row;
+      if (scroll && (moved || !playing)) {
+        var el = frEls[row]; if (el) { var r = el.getBoundingClientRect(), top = wrap.querySelector(".st-ctl").getBoundingClientRect().bottom + 8;
           if (r.top < top || r.bottom > window.innerHeight - 12) window.scrollTo({ top: window.scrollY + r.top - top - Math.max(0, (window.innerHeight - top - r.height) / 3), behavior: reduce ? "auto" : "smooth" }); }
       }
     }
     function go(i, sound, scroll) {
       pos = Math.max(0, Math.min(S.length - 1, i)); put(KPOS, String(pos));
       show(pos, scroll !== false);
-      if (sound) { var c = ac(); if (!c) return; hush(); var sp = S[pos];
+      if (sound) { var c = ac(); if (!c) return; hush(); bus(c); loud(); var sp = S[pos];
         Guitar.want(c, sp.notes).then(function () { var w = c.currentTime + 0.02; sp.notes.forEach(function (n) { pluck(c, n, w, Math.min(2.4, Math.max(0.5, (n.t1 - n.t) / rate))); }); }); }
     }
     function tick() {
@@ -428,15 +476,18 @@
       if (pos >= S.length - 1) pos = 0;
       playing = true; playB.innerHTML = "&#10074;&#10074; Pause"; playB.setAttribute("aria-label", "Pause");
       var from = pos, soon = [];
-      for (var j = from; j < Math.min(S.length, from + 48); j++) soon = soon.concat(S[j].notes);
+      for (var j = from; j < Math.min(S.length, from + 16); j++) soon = soon.concat(S[j].notes);
+      bus(c); loud();
+      var w2 = [], seen2 = {}; for (var k2 = from; k2 < S.length; k2++) S[k2].notes.forEach(function (nn) { var kk = nn.s + "/" + nn.m; if (!seen2[kk]) { seen2[kk] = 1; w2.push(nn); } });
+      Guitar.warm(w2);                              // whatever is not ready yet, in the order it will be needed
       Guitar.want(c, soon).then(function () {
         if (!playing) return;
-        t0 = S[from].t; c0 = c.currentTime + 0.08; next = from; show(from, true); tick(); follow();
-        var rest = []; for (var j = from + 48; j < S.length; j++) rest = rest.concat(S[j].notes); Guitar.want(c, rest);
+        lastRow = -1; show(from, true);
+        t0 = S[from].t; c0 = c.currentTime + 0.1; next = from; tick(); follow();
       });
     }
     function stop() {
-      if (!playing) return; playing = false; clearTimeout(timer); cancelAnimationFrame(raf); hush();
+      if (!playing) return; playing = false; clearTimeout(timer); cancelAnimationFrame(raf); hush(); quiet();
       playB.innerHTML = "&#9654; Play"; playB.removeAttribute("aria-label"); put(KPOS, String(pos));
     }
     wrap.querySelector(".st-ctl").addEventListener("click", function (e) {
