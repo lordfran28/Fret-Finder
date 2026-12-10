@@ -1,6 +1,6 @@
 {
  "app": "Fret Finder",
- "generatedAt": "2026-12-10T06:52:03Z",
+ "generatedAt": "2026-12-10T15:55:41Z",
  "songs": [
   {
    "id": "i-wonder-whos-kissing-her-now",
@@ -721,6 +721,15 @@
    "kind": "arrangement",
    "instrument": "guitar",
    "addedAt": "2026-12-10T06:49:42Z"
+  },
+  {
+   "id": "caccini-amarilli-mia-bella",
+   "file": "songs/caccini-amarilli-mia-bella/",
+   "page": "songs/caccini-amarilli-mia-bella/",
+   "title": "Caccini – Amarilli, mia bella",
+   "kind": "arrangement",
+   "instrument": "guitar",
+   "addedAt": "2026-12-10T15:53:10Z"
   }
  ]
 }
