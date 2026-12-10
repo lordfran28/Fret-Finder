@@ -1,6 +1,6 @@
 {
  "app": "Fret Finder",
- "generatedAt": "2026-12-10T06:28:02Z",
+ "generatedAt": "2026-12-10T06:37:10Z",
  "songs": [
   {
    "id": "i-wonder-whos-kissing-her-now",
@@ -694,6 +694,15 @@
    "kind": "arrangement",
    "instrument": "guitar",
    "addedAt": "2026-12-10T06:27:08Z"
+  },
+  {
+   "id": "my-funny-valentine",
+   "file": "songs/my-funny-valentine/",
+   "page": "songs/my-funny-valentine/",
+   "title": "My Funny Valentine",
+   "kind": "arrangement",
+   "instrument": "guitar",
+   "addedAt": "2026-12-10T06:34:23Z"
   }
  ]
 }
