@@ -1,6 +1,6 @@
 {
  "app": "Fret Finder",
- "generatedAt": "2026-12-10T21:57:28Z",
+ "generatedAt": "2026-12-10T22:08:41Z",
  "songs": [
   {
    "id": "i-wonder-whos-kissing-her-now",
@@ -748,6 +748,15 @@
    "kind": "arrangement",
    "instrument": "guitar",
    "addedAt": "2026-12-10T21:48:26Z"
+  },
+  {
+   "id": "someday-my-prince-will-come",
+   "file": "songs/someday-my-prince-will-come/",
+   "page": "songs/someday-my-prince-will-come/",
+   "title": "Someday My Prince Will Come",
+   "kind": "arrangement",
+   "instrument": "guitar",
+   "addedAt": "2026-12-10T22:05:32Z"
   }
  ]
 }
