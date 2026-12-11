@@ -1,6 +1,6 @@
 {
  "app": "Fret Finder",
- "generatedAt": "2026-12-10T23:44:31Z",
+ "generatedAt": "2026-12-11T04:18:30Z",
  "songs": [
   {
    "id": "i-wonder-whos-kissing-her-now",
@@ -793,6 +793,15 @@
    "kind": "arrangement",
    "instrument": "guitar",
    "addedAt": "2026-12-10T23:42:22Z"
+  },
+  {
+   "id": "i-just-want-to-be-your-everything",
+   "file": "songs/i-just-want-to-be-your-everything/",
+   "page": "songs/i-just-want-to-be-your-everything/",
+   "title": "I Just Want to Be Your Everything",
+   "kind": "arrangement",
+   "instrument": "guitar",
+   "addedAt": "2026-12-11T04:16:47Z"
   }
  ]
 }
