@@ -4,10 +4,11 @@
  "instrument": "guitar",
  "files": [
   "index.html",
-  "igb-voice.mp3",
   "igb-guitar.mp3",
   "eight.html",
-  "igb-guitar-8.mp3"
+  "igb-guitar-8.mp3",
+  "igb-voice.mp3.locked",
+  "igb-voice-8.mp3.locked"
  ],
  "addedAt": "2026-11-13T05:31:03Z"
 }
