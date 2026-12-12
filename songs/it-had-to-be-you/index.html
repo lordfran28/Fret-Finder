@@ -1,4 +1,4 @@
-<!doctype html><html><head><script src="../../assets/voice.js"></script><meta name="ff-eight" content="eight.html"><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><script src="../../assets/eight.js"></script><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style><link rel="stylesheet" href="../../assets/shelf.css"></head><body><header class="ff-shelf"><a href="../../">&larr; Fret Finder</a><span class="ff-mark">Guitar</span><a href="first.html">The 1 November arrangement</a></header><title>It Had to Be You</title>
+<!doctype html><html><head><script src="../../assets/voice.js"></script><meta name="ff-eight" content="eight.html"><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><script src="../../assets/eight.js"></script><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style><link rel="stylesheet" href="../../assets/shelf.css"></head><body><header class="ff-shelf"><a href="../../">&larr; Fret Finder</a><span class="ff-mark">Guitar</span></header><title>It Had to Be You</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -1062,7 +1062,7 @@ const SRC = {"record": {"name": "It Had to Be You, the published lead sheet (mel
     const rows = SN.slice().reverse().map(x => x + '|');
     let head = '  ', dur = '  ';
     cols.forEach(col => {
-      const fd = d => { const w = Math.floor(d + 1e-6), r = d - w, fr = [[1/4,'¼'],[1/3,'⅓'],[1/2,'½'],[2/3,'⅔'],[3/4,'¾']].find(x => Math.abs(x[0] - r) < 0.02); return r < 0.02 ? String(w) : (w ? w : '') + (fr ? fr[1] : (+d.toFixed(2)).toString()); };
+      const fd = d => { const w = Math.floor(d + 1e-6), r = d - w, fr = [[1/6,'⅙'],[1/4,'¼'],[1/3,'⅓'],[1/2,'½'],[2/3,'⅔'],[3/4,'¾']].find(x => Math.abs(x[0] - r) < 0.02); return r < 0.02 ? String(w) : (w ? w : '') + (fr ? fr[1] : (+d.toFixed(2)).toString()); };
       const ds = col.ds !== undefined ? col.ds : (DUR[col.d] || fd(col.d));
       const w = Math.max(3, ...col.c.map(x => x.length + 2), col.h.length + 1, ds.length + 1);
       for (let r = 0; r < NSTR; r++) {
