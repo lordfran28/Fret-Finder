@@ -5,11 +5,11 @@
  "files": [
   "index.html",
   "mfv-guitar.mp3",
-  "mfv-tune.mp3.locked",
+  "mfv-voice.mp3.locked",
   "eight.html",
   "mfv-guitar-8.mp3",
-  "mfv-tune-8.mp3.locked"
+  "mfv-voice-8.mp3.locked"
  ],
- "source": "The published lead sheet (Rodgers and Hart, 1937), in the key of the recording he sent",
+ "source": "The published lead sheet (Rodgers and Hart, 1937); the singer from the recording he sent, brought up a fifth",
  "addedAt": "2026-12-10T06:39:14Z"
 }
