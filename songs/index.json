@@ -1,6 +1,6 @@
 {
  "app": "Fret Finder",
- "generatedAt": "2026-12-16T20:36:00Z",
+ "generatedAt": "2026-12-16T20:54:51Z",
  "songs": [
   {
    "id": "i-wonder-whos-kissing-her-now",
@@ -820,6 +820,15 @@
    "kind": "arrangement",
    "instrument": "guitar",
    "addedAt": "2026-12-16T20:00:00Z"
+  },
+  {
+   "id": "gluck-o-del-mio-dolce-ardor",
+   "file": "songs/gluck-o-del-mio-dolce-ardor/",
+   "page": "songs/gluck-o-del-mio-dolce-ardor/",
+   "title": "Gluck – O del mio dolce ardor",
+   "kind": "arrangement",
+   "instrument": "guitar",
+   "addedAt": "2026-12-16T21:00:00Z"
   }
  ]
 }
