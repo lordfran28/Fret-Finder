@@ -1,6 +1,6 @@
 {
  "app": "Fret Finder",
- "generatedAt": "2026-12-16T17:30:34Z",
+ "generatedAt": "2026-12-16T20:36:00Z",
  "songs": [
   {
    "id": "i-wonder-whos-kissing-her-now",
@@ -811,6 +811,15 @@
    "kind": "arrangement",
    "instrument": "guitar",
    "addedAt": "2026-12-16T12:00:00Z"
+  },
+  {
+   "id": "ochi-chyornye-gm",
+   "file": "songs/ochi-chyornye-gm/",
+   "page": "songs/ochi-chyornye-gm/",
+   "title": "Очи чёрные (in G minor)",
+   "kind": "arrangement",
+   "instrument": "guitar",
+   "addedAt": "2026-12-16T20:00:00Z"
   }
  ]
 }
