@@ -1,6 +1,6 @@
 {
  "app": "Fret Finder",
- "generatedAt": "2026-12-16T20:54:51Z",
+ "generatedAt": "2026-12-16T21:51:38Z",
  "songs": [
   {
    "id": "i-wonder-whos-kissing-her-now",
@@ -829,6 +829,15 @@
    "kind": "arrangement",
    "instrument": "guitar",
    "addedAt": "2026-12-16T21:00:00Z"
+  },
+  {
+   "id": "obeshchaniya-proshcheniya-i-proshchaniya",
+   "file": "songs/obeshchaniya-proshcheniya-i-proshchaniya/",
+   "page": "songs/obeshchaniya-proshcheniya-i-proshchaniya/",
+   "title": "Обещания, прощения и прощания",
+   "kind": "arrangement",
+   "instrument": "guitar",
+   "addedAt": "2026-12-16T22:30:00Z"
   }
  ]
 }
