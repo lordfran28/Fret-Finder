@@ -8,6 +8,7 @@
 (function () {
   "use strict";
   var OPEN = window.FF_TUNING || [40, 45, 50, 55, 59, 64], NSTR = OPEN.length;
+  var TOPF = 17;   // the highest fret the arrows look at (his guitars go to the 19th and 20th)
   var PCN = { C: 0, "C#": 1, Db: 1, D: 2, "D#": 3, Eb: 3, E: 4, F: 5, "F#": 6, Gb: 6, G: 7, "G#": 8, Ab: 8, A: 9, "A#": 10, Bb: 10, B: 11 };
   var KEY = "ff.grip:" + location.pathname;
 
@@ -201,7 +202,7 @@
     var opens0 = f0.some(function (x) { return x === 0; });
     var opt = OPEN.map(function (o) {
       var a = [-1];
-      for (var fr = 0; fr <= 15; fr++) if (pcs[(o + fr) % 12]) a.push(fr);
+      for (var fr = 0; fr <= TOPF; fr++) if (pcs[(o + fr) % 12]) a.push(fr);
       return a;
     });
     var out = [], f = [0, 0, 0, 0, 0, 0];
@@ -212,7 +213,7 @@
     var need = 0, pcBit = OPEN.map(function (o, i) { return opt[i].map(function (x) { return x < 0 ? 0 : 1 << ((o + x) % 12); }); });
     Object.keys(pcs).forEach(function (k) { need |= 1 << (+k); });
     function bits(v) { var c = 0; while (v) { v &= v - 1; c++; } return c; }
-    var cap6 = Math.min(6, cnt + 1);
+    var cap6 = 6;   // a full six-string grip is fine whatever the page's own grip holds
     (function rec(i, lo, hi, got, nOn, first, prev, inner) {
       if (i === NSTR) { check(f.slice()); return; }
       var left = NSTR - i - 1;
@@ -237,7 +238,7 @@
       ns.forEach(function (m, i) { if (m !== null) on.push(i); });
       var low8 = EXTRA && on[0] < EXTRA;                // bass down on the 7th or 8th string
       if (on.length < Math.max(3, Math.min(cnt, 4) - 1)
-          || on.length > (low8 ? NSTR : Math.min(6, cnt + 1))) return;
+          || on.length > (low8 ? NSTR : 6)) return;
       var got = {}; ns.forEach(function (m) { if (m !== null) got[m % 12] = 1; });
       if (Object.keys(got).length !== npc) return;
       var low = Math.min.apply(null, ns.filter(function (m) { return m !== null; }));
@@ -256,8 +257,19 @@
       // strings, so that one doesn't count as an open-string grip
       var openHi = f.some(function (x, i) { return x === 0 && i >= EXTRA; });
       if (openHi && !opens0 && hi > 4) return;
+      // open strings belong with a grip down by the nut: an open string under a hand at the 10th or 17th fret is no way to hold a chord
+      if (openHi && hi > 7) return;
       if (hi - lo > (lo >= 7 ? 4 : 3)) return;
       if (fingersOf(f) > 4) return;
+      // eight strings, his rule (17 December 2026): the low strings can be barred, but not all eight strings at once,
+      // and not a barre on the low strings while a finger reaches up the neck on the high E or B
+      if (EXTRA) {
+        // and the two low strings are held down near the nut or the middle of the neck, not up past the 12th fret
+        if (f.some(function (x, i) { return i < EXTRA && x > 12; })) return;
+        var lowAt = f.some(function (x, i) { return i < EXTRA && x === lo; });
+        var topF = f.slice(NSTR - 2).filter(function (x) { return x > 0; });
+        if (lowAt && topF.some(function (x) { return x === lo || x - lo >= 3; })) return;
+      }
       if (fstr(f) === fstr(f0)) return;
       var p = lo, d = near.reduce(function (s, q) { return s + q[1] * Math.abs(p - q[0]); }, 0);
       var topN = Math.max.apply(null, ns.filter(function (m) { return m !== null; }));
@@ -271,25 +283,54 @@
       var score = d - 0.35 * on.length + (topN === top0 ? -0.6 : 0) + (openHi ? 0.8 : 0)
         + (inner ? 0.4 : 0) + 0.15 * (hi - lo) + (deep ? -1.1 : 0)
         + 0.9 * arches(f) + 0.3 * fingersOf(f);
-      out.push({ f: f, score: score, p: p, deeper: deeper, low: low });
+      // a barre with fingers stopping strings above it is the plainest grip there is: only an arch made by a
+      // finger that is not the barre counts against a grip here
+      var a2 = arches(f), aLow = 0;
+      (function () { var on1 = [], m1 = 99; f.forEach(function (x, i) { if (x > 0) { on1.push(i); if (x < m1) m1 = x; } });
+        var at = on1.filter(function (i) { return f[i] === m1; });
+        for (var u = 0; u + 1 < at.length; u++) for (var v = at[u] + 1; v < at[u + 1]; v++) if (f[v] > m1) aLow++; })();
+      var q = -0.8 * on.length + 0.15 * (hi - lo) + 0.9 * (a2 - aLow) + 0.1 * aLow + 0.3 * fingersOf(f) + (openHi ? 0.8 : 0)
+        + (inner ? 0.6 : 0) + (topN === top0 ? -0.2 : 0) + 0.02 * d;
+      var mids = ns.filter(function (m) { return m !== null; }).sort(function (a, b) { return a - b; });
+      out.push({ f: f, score: score, q: q, p: p, hi: hi, deeper: deeper, deep: deep, low: low, mids: mids, bassStr: on[0] });
     }
-    out.sort(function (a, b) { return a.score - b.score; });
-    var keep = [], lim = EXTRA ? 9 : 7;
-    // first the deepest chord of all: the same chord with its bass at the bottom of
-    // the instrument, lowest first. Then the rest by score.
-    if (EXTRA) {
-      var dd = out.filter(function (o) { return o.deeper; });
-      dd.sort(function (a, b) { return a.low - b.low || a.score - b.score; });
-      dd = dd.filter(function (o) { return arches(o.f) <= 2; });
-      dd.slice(0, 2).forEach(function (o) { keep.push(o); });
+    /* Only grips that are really another voicing. His rule, 17 December 2026: the arrows are for the chord
+       voiced differently across the fretboard, never the same grip with a finger taken off or put on.
+       Two grips are the same voicing when the notes of one are all in the other, or when they share
+       three notes in four; of those only the best is kept, and none that is the page's own grip again.
+       Then one grip for each stretch of the neck and each part of the strings (the bass strings or the
+       top ones), laid out from the nut upward, so stepping through them walks up the neck. */
+    function sameVoicing(a, b) {
+      // the same notes somewhere else on the neck are another place to play it; near the same place they are the same grip
+      if (Math.abs(a.p - b.p) > 3) return false;
+      var A = a.mids, B = b.mids, inter = 0, j = 0;
+      for (var i = 0; i < A.length; i++) { while (j < B.length && B[j] < A[i]) j++; if (j < B.length && B[j] === A[i]) inter++; }
+      var small = Math.min(A.length, B.length);
+      return inter === small || inter / small >= 0.75;
     }
+    var own = { mids: notes(f0).filter(function (m) { return m !== null; }).sort(function (a, b) { return a - b; }), p: pos(f0) };
+    out.sort(function (a, b) { return a.q - b.q; });
+    var fam = [];
     out.forEach(function (o) {
-      if (keep.indexOf(o) >= 0) return;
-      if (keep.length >= lim) return;
-      // one grip per hand position and string set: a near twin of one already kept adds nothing
-      if (keep.some(function (k) { return Math.abs(k.p - o.p) <= 1 && k.f.map(function (x) { return x < 0; }).join() === o.f.map(function (x) { return x < 0; }).join(); })) return;
-      keep.push(o);
+      if (sameVoicing(o, own)) return;
+      if (fam.some(function (k) { return sameVoicing(o, k); })) return;
+      fam.push(o);
     });
+    var band = function (o) { return Math.floor(o.p / 3); };
+    var part = function (o) { return o.deep ? "d" : (o.bassStr - EXTRA <= 1 ? "b" : "t"); };
+    var seenB = {}, spread = [];
+    fam.forEach(function (o) {
+      var k = band(o) + part(o);
+      if (seenB[k]) return;
+      seenB[k] = 1; spread.push(o);
+    });
+    var keep = [], lim = EXTRA ? 10 : 8;
+    // on eight strings, first the chord with its bass down on the extra strings (at most two), then up the neck
+    var dd = spread.filter(function (o) { return o.deep; }).sort(function (a, b) { return a.low - b.low || a.q - b.q; }).slice(0, EXTRA ? 2 : 0);
+    var rest = spread.filter(function (o) { return dd.indexOf(o) < 0 && !o.deep; });
+    // the best of them if there are too many, then in order up the neck
+    rest = rest.slice(0, lim - dd.length).sort(function (a, b) { return a.p - b.p || a.hi - b.hi; });
+    keep = dd.concat(rest);
     return keep.map(function (o) { return { name: null, f: o.f, why: o.deeper ? describeDeep(o.f, f0) : describe(o.f) }; });
   }
 
@@ -347,7 +388,7 @@
     var keep = [], seen = {};
     out.forEach(function (o) {
       var pc = null; o.f.forEach(function (x, k) { if (k < EXTRA && x >= 0) pc = (OPEN[k] + x) % 12; });
-      if (seen[pc] || keep.length >= 4) return;
+      if (seen[pc] || keep.length >= 1) return;
       seen[pc] = 1; keep.push(o);
     });
     return keep;
@@ -500,7 +541,12 @@
         var nChords = step.__ffBar ? perBar[step.__ffBar] : 1;
         var lo = lowOption(step, step.__ffK);
         list = [{ name: null, f: g0.f, why: "" }].concat(wasHere(step, step.__ffK), lo ? [lo] : [],
-          lowAdds(g0.f, g0.name), sameChord(g0.f, near), pageOptions(step, step.__ffK, nChords));
+          sameChord(g0.f, near), pageOptions(step, step.__ffK, nChords));
+        // (the same grip with a low string added under it is no longer offered: one finger put on or taken off
+        // is the same chord, not another way to play it. His rule, 17 December 2026.)
+        // never the same grip twice in one list
+        var seenF = {};
+        list = list.filter(function (o) { var kk = (o.name || "") + "|" + fstr(o.f); if (seenF[kk]) return false; seenF[kk] = 1; return true; });
         return list;
       }
       var box = document.createElement("div");
