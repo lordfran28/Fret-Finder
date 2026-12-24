@@ -1,6 +1,6 @@
 {
  "app": "Fret Finder",
- "generatedAt": "2026-12-16T21:51:38Z",
+ "generatedAt": "2026-12-24T22:31:12Z",
  "songs": [
   {
    "id": "i-wonder-whos-kissing-her-now",
@@ -838,6 +838,15 @@
    "kind": "arrangement",
    "instrument": "guitar",
    "addedAt": "2026-12-16T22:30:00Z"
+  },
+  {
+   "id": "mne-tebya-uzhe-ne-nado",
+   "file": "songs/mne-tebya-uzhe-ne-nado/",
+   "page": "songs/mne-tebya-uzhe-ne-nado/",
+   "title": "Мне тебя уже не надо",
+   "kind": "arrangement",
+   "instrument": "guitar",
+   "addedAt": "2026-12-24T22:29:58Z"
   }
  ]
 }
