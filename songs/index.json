@@ -1,6 +1,6 @@
 {
  "app": "Fret Finder",
- "generatedAt": "2026-12-24T22:31:12Z",
+ "generatedAt": "2026-12-24T23:53:21Z",
  "songs": [
   {
    "id": "i-wonder-whos-kissing-her-now",
@@ -847,6 +847,15 @@
    "kind": "arrangement",
    "instrument": "guitar",
    "addedAt": "2026-12-24T22:29:58Z"
+  },
+  {
+   "id": "prihodite-v-moy-dom",
+   "file": "songs/prihodite-v-moy-dom/",
+   "page": "songs/prihodite-v-moy-dom/",
+   "title": "Приходите в мой дом",
+   "kind": "arrangement",
+   "instrument": "guitar",
+   "addedAt": "2026-12-24T23:51:58Z"
   }
  ]
 }
