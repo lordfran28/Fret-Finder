@@ -1,0 +1,23 @@
+{
+ "title": "Приходите в мой дом",
+ "kind": "arrangement",
+ "instrument": "guitar",
+ "files": [
+  "index.html",
+  "pmd-guitar-open.mp3",
+  "real.html",
+  "real.html.locked",
+  "pmd-voice-open.mp3.locked",
+  "pmd-guitar-real.mp3.locked",
+  "pmd-voice-real.mp3.locked",
+  "eight.html",
+  "pmd-guitar-open-8.mp3",
+  "pmd-voice-open-8.mp3.locked",
+  "real8.html",
+  "real8.html.locked",
+  "pmd-guitar-real-8.mp3.locked",
+  "pmd-voice-real-8.mp3.locked"
+ ],
+ "source": "Михаил Круг’s recording sent by the owner (E minor, F minor, F sharp minor), taken down from the record in its own keys in conversation, 24 December 2026",
+ "addedAt": "2026-12-24T23:51:58Z"
+}
