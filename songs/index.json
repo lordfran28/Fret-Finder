@@ -1,6 +1,6 @@
 {
  "app": "Fret Finder",
- "generatedAt": "2026-12-24T23:53:21Z",
+ "generatedAt": "2026-12-25T03:13:41Z",
  "songs": [
   {
    "id": "i-wonder-whos-kissing-her-now",
@@ -856,6 +856,15 @@
    "kind": "arrangement",
    "instrument": "guitar",
    "addedAt": "2026-12-24T23:51:58Z"
+  },
+  {
+   "id": "u-tvoego-okna",
+   "file": "songs/u-tvoego-okna/",
+   "page": "songs/u-tvoego-okna/",
+   "title": "У твоего окна",
+   "kind": "arrangement",
+   "instrument": "guitar",
+   "addedAt": "2026-12-25T03:11:50Z"
   }
  ]
 }
