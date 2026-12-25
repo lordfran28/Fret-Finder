@@ -1,0 +1,23 @@
+{
+ "title": "У твоего окна",
+ "kind": "arrangement",
+ "instrument": "guitar",
+ "files": [
+  "index.html",
+  "okno-guitar-open.mp3",
+  "real.html",
+  "real.html.locked",
+  "okno-voice-open.mp3.locked",
+  "okno-guitar-real.mp3.locked",
+  "okno-voice-real.mp3.locked",
+  "eight.html",
+  "okno-guitar-open-8.mp3",
+  "okno-voice-open-8.mp3.locked",
+  "real8.html",
+  "real8.html.locked",
+  "okno-guitar-real-8.mp3.locked",
+  "okno-voice-real-8.mp3.locked"
+ ],
+ "source": "The duet of Игорь Тальков and Людмила Сенчина sent by the owner (B major), with Тальков’s own recording beside it, taken down from the record in its own key in conversation, 24 December 2026",
+ "addedAt": "2026-12-25T03:11:50Z"
+}
