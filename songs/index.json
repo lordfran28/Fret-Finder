@@ -1,6 +1,6 @@
 {
  "app": "Fret Finder",
- "generatedAt": "2026-12-25T03:13:41Z",
+ "generatedAt": "2026-12-26T23:20:27Z",
  "songs": [
   {
    "id": "i-wonder-whos-kissing-her-now",
@@ -865,6 +865,15 @@
    "kind": "arrangement",
    "instrument": "guitar",
    "addedAt": "2026-12-25T03:11:50Z"
+  },
+  {
+   "id": "ive-got-my-love-to-keep-me-warm",
+   "file": "songs/ive-got-my-love-to-keep-me-warm/",
+   "page": "songs/ive-got-my-love-to-keep-me-warm/",
+   "title": "I’ve Got My Love to Keep Me Warm",
+   "kind": "arrangement",
+   "instrument": "guitar",
+   "addedAt": "2026-12-26T23:19:11Z"
   }
  ]
 }
