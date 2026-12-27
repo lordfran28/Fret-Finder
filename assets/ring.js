@@ -336,3 +336,41 @@
     });
   });
 })();
+
+/* Following the track (27 December 2026, his words: "the scroll down on follow should leave a few of the diagrams below
+   visible, it only scrolls down at the last second"). The pages scroll a bar into view only once it is off the screen.
+   Here the bar being played is kept in the upper part of the screen instead: as soon as it would pass the middle, the
+   page moves it up under the player bar, so the bars that come next are already in view. Only while a track plays and
+   "Follow along" is ticked. */
+(function () {
+  "use strict";
+  var reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  function under() {
+    var h = 0;
+    document.querySelectorAll(".bar-ctl,.st-ctl").forEach(function (e) {
+      var r = e.getBoundingClientRect();
+      if (r.height && r.top <= 4 && r.bottom > 0 && r.bottom < window.innerHeight / 2) h = Math.max(h, r.bottom);
+    });
+    return h + 8;
+  }
+  function place(el) {
+    var f = document.querySelector(".follow input"); if (f && !f.checked) return;
+    var playing = false; document.querySelectorAll("audio").forEach(function (a) { if (!a.paused && !a.ended) playing = true; });
+    if (!playing) return;
+    var r = el.getBoundingClientRect(); if (!r.height) return;
+    var top = under(), room = window.innerHeight - top;
+    if (r.top >= top - 2 && r.bottom <= top + room * 0.55) return;
+    var y = window.scrollY + r.top - top - Math.max(0, Math.min((room - r.height) / 3, room * 0.02));
+    if (Math.abs(y - window.scrollY) < 6) return;
+    window.scrollTo({ top: y, behavior: reduce ? "auto" : "smooth" });
+  }
+  function start() {
+    new MutationObserver(function (ms) {
+      for (var i = 0; i < ms.length; i++) {
+        var t = ms[i].target;
+        if (t.classList && t.classList.contains("fbar") && t.classList.contains("now")) { place(t); return; }
+      }
+    }).observe(document.body, { attributes: true, attributeFilter: ["class"], subtree: true });
+  }
+  if (document.body) start(); else document.addEventListener("DOMContentLoaded", start);
+})();
