@@ -195,10 +195,10 @@
   }
 
   /* the same notes elsewhere on the neck */
-  function sameChord(f0, near) {
+  function sameChord(f0, near, bassPc, lim0) {
     var n0 = notes(f0), have = n0.filter(function (m) { return m !== null; });
     var pcs = {}; have.forEach(function (m) { pcs[m % 12] = 1; });
-    var npc = Object.keys(pcs).length, bass = Math.min.apply(null, have) % 12, top0 = Math.max.apply(null, have), cnt = have.length;
+    var npc = Object.keys(pcs).length, bass = bassPc == null ? Math.min.apply(null, have) % 12 : bassPc, top0 = Math.max.apply(null, have), cnt = have.length;
     var opens0 = f0.some(function (x) { return x === 0; });
     var opt = OPEN.map(function (o) {
       var a = [-1];
@@ -324,7 +324,7 @@
       if (seenB[k]) return;
       seenB[k] = 1; spread.push(o);
     });
-    var keep = [], lim = EXTRA ? 10 : 8;
+    var keep = [], lim = lim0 || (EXTRA ? 12 : 10);
     // on eight strings, first the chord with its bass down on the extra strings (at most two), then up the neck
     var dd = spread.filter(function (o) { return o.deep; }).sort(function (a, b) { return a.low - b.low || a.q - b.q; }).slice(0, EXTRA ? 2 : 0);
     var rest = spread.filter(function (o) { return dd.indexOf(o) < 0 && !o.deep; });
@@ -392,6 +392,100 @@
       seen[pc] = 1; keep.push(o);
     });
     return keep;
+  }
+
+
+  /* More ways to hold the same chord (27 December 2026: "try to add more possibilities for each chord").
+     After the chord's own notes up and down the neck come: the chord with another of its notes in the bass,
+     small three-note shapes on the upper strings, and the bare shell (root, 3rd and 7th). Each is a different
+     voicing somewhere else, never a grip already in the list with a finger off. */
+  function chordTones(f0, name) {
+    var r = rootPc(name); if (r === null) return null;
+    var pcs = {}, list = [];
+    notes(f0).forEach(function (m) { if (m !== null && !pcs[m % 12]) { pcs[m % 12] = 1; list.push(m % 12); } });
+    var iv = function (k) { return pcs[(r + k) % 12] ? (r + k) % 12 : null; };
+    var third = iv(4) !== null ? iv(4) : iv(3) !== null ? iv(3) : iv(5) !== null ? iv(5) : iv(2);
+    var sev = iv(10) !== null ? iv(10) : iv(11) !== null ? iv(11) : iv(9);
+    return { r: r, pcs: pcs, list: list, third: third, sev: sev, hasRoot: !!pcs[r] };
+  }
+  function midsOf(f) { return notes(f).filter(function (m) { return m !== null; }).sort(function (a, b) { return a - b; }); }
+  function sameV(a, b) {
+    if (Math.abs(a.p - b.p) > 3) return false;
+    var A = a.mids, B = b.mids, inter = 0, j = 0;
+    for (var i = 0; i < A.length; i++) { while (j < B.length && B[j] < A[i]) j++; if (j < B.length && B[j] === A[i]) inter++; }
+    var small = Math.min(A.length, B.length);
+    return inter === small || inter / small >= 0.75;
+  }
+  function vo(f) { return { mids: midsOf(f), p: pos(f) }; }
+  /* every way to put the wanted notes on a run of neighbouring strings: one note a string, a hand's span */
+  function onStrings(strs, pcsOk, must, exact) {
+    var out = [], f = [];
+    for (var i = 0; i < NSTR; i++) f.push(-1);
+    (function rec(k, lo, hi, got) {
+      if (k === strs.length) {
+        for (var q = 0; q < must.length; q++) if (must[q] !== null && !got[must[q]]) return;
+        if (exact && Object.keys(got).length !== exact) return;
+        out.push(f.slice()); return;
+      }
+      var s = strs[k];
+      for (var fr = 1; fr <= TOPF; fr++) {
+        var pc = (OPEN[s] + fr) % 12;
+        if (!pcsOk[pc] || got[pc]) continue;
+        var l = Math.min(lo, fr), h = Math.max(hi, fr);
+        if (h - l > (l >= 7 ? 4 : 3)) continue;
+        f[s] = fr; got[pc] = 1; rec(k + 1, l, h, got); delete got[pc]; f[s] = -1;
+      }
+    })(0, 99, 0, {});
+    return out.filter(function (g) { return fingersOf(g) <= 4; });
+  }
+  function moreShapes(f0, name, near, taken) {
+    var T = chordTones(f0, name), out = [];
+    if (!T) return out;
+    var kept = taken.map(function (o) { return vo(o.f); });
+    function add(f, why) {
+      var v = vo(f);
+      if (kept.some(function (k) { return sameV(v, k); })) return false;
+      kept.push(v); out.push({ name: null, f: f, why: why }); return true;
+    }
+    var p0 = pos(f0), by = function (a, b) { return Math.abs(pos(a.f || a) - p0) - Math.abs(pos(b.f || b) - p0); };
+    // 1. another note of the chord in the bass
+    var bass0 = Math.min.apply(null, midsOf(f0)) % 12;
+    T.list.forEach(function (pc) {
+      if (pc === bass0) return;
+      var iv = ((pc - T.r) % 12 + 12) % 12, lab = degLabel(iv, name);
+      var what = iv === 0 ? "the root" : (iv === 3 || iv === 4) ? "the 3rd" : iv === 7 ? "the 5th" : (iv === 10 || iv === 11) ? "the 7th" : iv === 9 ? "the 6th" : null;
+      if (!what) return;                     // a 9th or an altered note in the bass is another chord
+      var got = sameChord(f0, near, pc, 6).sort(by), n = 0;
+      got.forEach(function (o) { if (n < 2 && add(o.f, "With " + what + " in the bass: " + describe(o.f).replace(/^Bass on the /, "").replace(/ string,/, " string,"))) n++; });
+    });
+    // 2. three notes on the upper strings: the 3rd and the 7th and one more
+    var top = [];
+    for (var a = NSTR - 3; a >= Math.max(EXTRA, NSTR - 5); a--) {
+      var strs = [a, a + 1, a + 2];
+      onStrings(strs, T.pcs, T.list.length > 3 ? [T.third, T.sev] : [], Math.min(3, T.list.length)).forEach(function (f) { top.push({ f: f, a: a }); });
+    }
+    top.sort(by);
+    var bandSeen = {}, nTop = 0;
+    top.forEach(function (o) {
+      var k = o.a + ":" + Math.floor(pos(o.f) / 3);
+      if (bandSeen[k] || nTop >= 5) return;
+      var set = o.a === NSTR - 3 ? "the top three strings" : o.a === NSTR - 4 ? "the D, G and B strings" : "the A, D and G strings";
+      if (add(o.f, "Three notes on " + set + ", " + ordinal(pos(o.f)) + " fret")) { bandSeen[k] = 1; nTop++; }
+    });
+    // 3. the shell: root, 3rd and 7th and nothing else
+    if (T.hasRoot && T.third !== null && T.sev !== null && T.list.length > 3) {
+      var ok = {}; ok[T.r] = 1; ok[T.third] = 1; ok[T.sev] = 1;
+      var sh = [];
+      [EXTRA, EXTRA + 1].forEach(function (b) {
+        [[b, b + 1, b + 2], [b, b + 2, b + 3]].forEach(function (strs) {
+          onStrings(strs, ok, [T.r, T.third, T.sev], 3).forEach(function (f) { if ((OPEN[b] + f[b]) % 12 === T.r) sh.push(f); });
+        });
+      });
+      sh.sort(by);
+      var nSh = 0;
+      sh.forEach(function (f) { if (nSh < 2 && add(f, "The shell: root, " + (T.sev === (T.r + 9) % 12 ? "6th" : "7th") + " and 3rd only, bass on the " + SNAME[f.findIndex(function (x) { return x >= 0; })] + " string")) nSh++; });
+    }
+    return out;
   }
 
   /* the other chords the page suggests for this bar (its compendium's chord options) */
@@ -510,7 +604,7 @@
       return !s.classList.contains("is-run") && s.querySelector(":scope > svg.dg") && parse(s.querySelector(":scope > svg.dg"));
     });
     if (!steps.length) return false;
-    var st = document.createElement("style"); st.textContent = css; document.head.appendChild(st);
+    var st = document.createElement("style"); st.id = "ffg-css"; st.textContent = css; document.head.appendChild(st);
     var saved = load(), groups = {};
     // which chord of its bar each diagram is: the n-th chord diagram among the bar's steps
     var perBar = {};
@@ -540,8 +634,9 @@
         near.push([pos(g0.f), 0.25]);
         var nChords = step.__ffBar ? perBar[step.__ffBar] : 1;
         var lo = lowOption(step, step.__ffK);
-        list = [{ name: null, f: g0.f, why: "" }].concat(wasHere(step, step.__ffK), lo ? [lo] : [],
-          sameChord(g0.f, near), pageOptions(step, step.__ffK, nChords));
+        var same = sameChord(g0.f, near), first = [{ name: null, f: g0.f, why: "" }].concat(wasHere(step, step.__ffK), lo ? [lo] : [], same);
+        var more = []; try { more = moreShapes(g0.f, plain(g0.name), near, first.filter(function (o) { return !o.name; })); } catch (e) { more = []; }
+        list = first.concat(more, pageOptions(step, step.__ffK, nChords));
         // (the same grip with a low string added under it is no longer offered: one finger put on or taken off
         // is the same chord, not another way to play it. His rule, 17 December 2026.)
         // never the same grip twice in one list
@@ -611,9 +706,220 @@
     }, { rootMargin: "900px 0px" });
     lazyFns.push([el, fn]); lazyIO.observe(el);
   }
+
+  /* ---------- runs ----------
+     The arrows under a run (27 December 2026: "runs don't have a slide viewer, but they should. We should have
+     various ways to do a run"). The run keeps its notes, in order: what changes is where the hand plays them.
+     The same notes in each other place on the neck where they fit, along one string, an octave lower or higher,
+     and in octaves. The numbers stay with their notes, and the dots still light with the track. */
+  var NN = ["C", "C♯", "D", "E♭", "E", "F", "F♯", "G", "A♭", "A", "B♭", "B"];
+  function readRun(svg) {
+    var L = 12, SW = 14, FH = 16, T = 17, start = 1;
+    var fno = svg.querySelector("text.fno"); if (fno) start = parseInt(fno.textContent, 10) || 1;
+    var pts = [], ok = true;
+    Array.prototype.forEach.call(svg.querySelectorAll("circle.rdot"), function (c) {
+      var cx = parseFloat(c.getAttribute("cx")), cy = parseFloat(c.getAttribute("cy"));
+      var i = Math.round((cx - L) / SW), fr = cy < T ? 0 : Math.round((cy - T) / FH - 0.5 + start);
+      var t = c.nextElementSibling, txt = t && t.classList.contains("rnum") ? t.textContent : "";
+      if (i < 0 || i >= NSTR || /…/.test(txt) || !txt) { ok = false; return; }
+      var marks = (c.getAttribute("data-mark") || "").split(" ");
+      txt.split("·").forEach(function (n, k) { pts.push({ i: i, f: fr, n: parseInt(n, 10), mark: marks[k] || marks[0] || "" }); });
+    });
+    if (!ok || pts.some(function (p) { return isNaN(p.n); })) return null;
+    pts.sort(function (a, b) { return a.n - b.n; });
+    return pts;
+  }
+  function runSVGalt(pts) {
+    var played = pts.map(function (p) { return p.f; }).filter(function (x) { return x > 0; });
+    var minF = played.length ? Math.min.apply(null, played) : 1, maxF = played.length ? Math.max.apply(null, played) : 1;
+    var start = maxF <= 5 ? 1 : minF, rows = Math.max(4, maxF - start + 1);
+    var SW = 14, FH = 16, L = 12, T = 17, W = L + (NSTR - 1) * SW + 26, H = T + rows * FH + 6, g = "", i, k;
+    for (i = 0; i < NSTR; i++) g += '<line class="str" x1="' + (L + i * SW) + '" y1="' + T + '" x2="' + (L + i * SW) + '" y2="' + (T + rows * FH) + '"/>';
+    for (k = 0; k <= rows; k++) {
+      var y = T + k * FH;
+      g += (k === 0 && start === 1) ? '<line class="nut" x1="' + (L - 1) + '" y1="' + y + '" x2="' + (L + (NSTR - 1) * SW + 1) + '" y2="' + y + '"/>'
+        : '<line class="frt" x1="' + L + '" y1="' + y + '" x2="' + (L + (NSTR - 1) * SW) + '" y2="' + y + '"/>';
+    }
+    if (start > 1) g += '<text class="fno" x="' + (L + (NSTR - 1) * SW + 9) + '" y="' + (T + FH * 0.72) + '">' + start + "fr</text>";
+    var at = {}, order = [];
+    pts.forEach(function (p) { var key = p.i + ":" + p.f; if (!at[key]) { at[key] = { ns: [], marks: [], p: p }; order.push(key); } if (at[key].ns.indexOf(p.n) < 0) at[key].ns.push(p.n); at[key].marks.push(p.mark); });
+    order.forEach(function (key) {
+      var e = at[key], cx = L + e.p.i * SW, cy = e.p.f === 0 ? T - 9 : T + (e.p.f - start + 0.5) * FH;
+      var txt = e.ns.length > 2 ? e.ns[0] + "…" : e.ns.join("·");
+      g += '<circle class="rdot" data-mark="' + e.marks.filter(function (m, q, a) { return m && a.indexOf(m) === q; }).join(" ") + '" cx="' + cx + '" cy="' + cy + '" r="' + (e.ns.length > 1 ? 7.2 : 6.2) + '"/><text class="rnum" x="' + cx + '" y="' + (cy + 3.3) + '">' + txt + "</text>";
+    });
+    var el = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+    el.setAttribute("class", "dg"); el.setAttribute("viewBox", "0 0 " + W + " " + H); el.setAttribute("role", "img"); el.setAttribute("aria-label", "Run diagram");
+    el.innerHTML = g;
+    return el;
+  }
+  /* the notes of a run inside one hand position: frets lo..lo+4 (an open string too, down by the nut).
+     Of the strings a note could go on, the walk across the strings that turns back least. */
+  function inWindow(ms, lo) {
+    var hi = lo + (lo >= 7 ? 4 : 3) + (lo <= 1 ? 1 : 0), INF = 1e9;
+    var cand = ms.map(function (m) {
+      var c = [];
+      for (var i = 0; i < NSTR; i++) { var fr = m - OPEN[i]; if (i < EXTRA && fr > 7) continue; if (fr >= lo && fr <= hi && fr <= TOPF + 3 || (fr === 0 && lo <= 2)) c.push([i, fr]); }
+      return c;
+    });
+    if (cand.some(function (c) { return !c.length; })) return null;
+    var cost = [cand[0].map(function () { return 0; })], back = [[]];
+    for (var k = 1; k < ms.length; k++) {
+      cost.push([]); back.push([]);
+      cand[k].forEach(function (c, ci) {
+        var best = INF, bj = 0;
+        cand[k - 1].forEach(function (p, pj) {
+          var up = ms[k] - ms[k - 1], ds = c[0] - p[0];
+          // a higher note on a lower string (or the other way) is a turn back across the strings; the same string twice
+          // running needs a shift only when the frets are far apart; the same pitch again stays where it is
+          var w = cost[k - 1][pj] + Math.abs(ds) * 0.3 + ((up > 0 && ds < 0) || (up < 0 && ds > 0) ? 2.5 : 0)
+            + (ds === 0 ? Math.max(0, Math.abs(c[1] - p[1]) - 3) : 0) + (up === 0 && (ds !== 0) ? 3 : 0) + (Math.abs(ds) > 1 ? 0.8 * (Math.abs(ds) - 1) : 0);
+          if (w < best) { best = w; bj = pj; }
+        });
+        cost[k].push(best); back[k].push(bj);
+      });
+    }
+    var last = cost[ms.length - 1], ci = 0;
+    last.forEach(function (w, j) { if (w < last[ci]) ci = j; });
+    var out = [], tot = last[ci];
+    for (var q = ms.length - 1; q >= 0; q--) { out.unshift(cand[q][ci]); ci = back[q][ci]; }
+    return { pos: out, cost: tot };
+  }
+  function runWays(pts) {
+    var ms = pts.map(function (p) { return OPEN[p.i] + p.f; });
+    var own = pts.map(function (p) { return p.i + ":" + p.f; }).join(" "), seen = {}, out = [];
+    seen[own] = 1;
+    function push(pos, why) {
+      var key = pos.map(function (p) { return p[0] + ":" + p[1]; }).join(" ");
+      if (seen[key]) return false; seen[key] = 1;
+      out.push({ pts: pos.map(function (p, k) { return { i: p[0], f: p[1], n: pts[k].n, mark: pts[k].mark }; }), why: why });
+      return true;
+    }
+    function places(notes, label, max) {
+      var found = [];
+      for (var lo = 0; lo <= TOPF - 2; lo++) { var w = inWindow(notes, lo); if (w) found.push({ lo: lo, w: w }); }
+      // one fingering for each really different place: the cheapest of those that draw the same dots
+      var uniq = {}, list = [];
+      found.forEach(function (x) { var k = x.w.pos.map(function (p) { return p[0] + ":" + p[1]; }).join(" "); if (!uniq[k] || uniq[k].w.cost > x.w.cost) uniq[k] = x; });
+      Object.keys(uniq).forEach(function (k) { list.push(uniq[k]); });
+      list.sort(function (a, b) { return a.w.cost - b.w.cost || a.lo - b.lo; });
+      list = list.slice(0, max).sort(function (a, b) { return a.lo - b.lo; });
+      list.forEach(function (x) {
+        var fr = x.w.pos.map(function (p) { return p[1]; }).filter(function (v) { return v > 0; });
+        var at = fr.length ? Math.min.apply(null, fr) : 0;
+        var strs = []; x.w.pos.forEach(function (p) { if (strs.indexOf(p[0]) < 0) strs.push(p[0]); });
+        strs.sort(function (a, b) { return a - b; });
+        var where = strs.length === 1 ? "on the " + SNAME[strs[0]] + " string" : "on the " + SNAME[strs[0]] + " to " + SNAME[strs[strs.length - 1]] + " strings";
+        push(x.w.pos, label + (at ? ordinal(at) + " fret, " : "by the nut, ") + where);
+      });
+    }
+    places(ms, "The same notes: ", 4);
+    // along one string, when the run is a line the hand can slide through
+    var span = Math.max.apply(null, ms) - Math.min.apply(null, ms);
+    if (ms.length >= 3 && span <= 9) {
+      var n1 = 0;
+      for (var i = NSTR - 1; i >= 0 && n1 < 2; i--) {
+        var fr = ms.map(function (m) { return m - OPEN[i]; });
+        if (Math.min.apply(null, fr) < 0 || Math.max.apply(null, fr) > TOPF) continue;
+        if (push(fr.map(function (x) { return [i, x]; }), "All on the " + SNAME[i] + " string: one finger can slide it")) n1++;
+      }
+    }
+    // an octave down, an octave up
+    var lowest = OPEN[0], highest = OPEN[NSTR - 1] + TOPF;
+    if (Math.min.apply(null, ms) - 12 >= lowest) { var d = ms.map(function (m) { return m - 12; }), before = out.length; places(d, "An octave lower: ", 2); }
+    if (Math.max.apply(null, ms) + 12 <= highest) places(ms.map(function (m) { return m + 12; }), "An octave higher: ", 2);
+    // in octaves: every note with the same note an octave under it, two strings down
+    var oct = [], okOct = ms.length >= 2;
+    var bestOct = null;
+    for (var lo2 = 0; lo2 <= TOPF - 2 && okOct; lo2++) {
+      var w2 = inWindow(ms, lo2); if (!w2) continue;
+      var pairs = [], good = true;
+      w2.pos.forEach(function (p) {
+        var m = OPEN[p[0]] + p[1] - 12, i2 = p[0] - 2, f2 = i2 >= 0 ? m - OPEN[i2] : -1;
+        if (i2 < 0 || f2 < 0 || p[1] - f2 > 3 || p[1] - f2 < 0 || p[1] === 0) good = false; else pairs.push([i2, f2]);
+      });
+      if (good && (!bestOct || w2.cost < bestOct.cost)) bestOct = { cost: w2.cost, top: w2.pos, low: pairs };
+    }
+    if (bestOct) {
+      var key2 = "oct" + bestOct.top.join(" ");
+      if (!seen[key2]) {
+        seen[key2] = 1;
+        var pp = [];
+        bestOct.top.forEach(function (p, k) { pp.push({ i: bestOct.low[k][0], f: bestOct.low[k][1], n: pts[k].n, mark: pts[k].mark }); pp.push({ i: p[0], f: p[1], n: pts[k].n, mark: pts[k].mark }); });
+        out.push({ pts: pp, why: "In octaves: each note with its octave below, the string between them damped" });
+      }
+    }
+    return out;
+  }
+  function pluckRun(pts) {
+    try {
+      AC = AC || new (window.AudioContext || window.webkitAudioContext)();
+      if (AC.state === "suspended") AC.resume();
+      var t0 = AC.currentTime + 0.03, byN = {}, order = [];
+      pts.forEach(function (p) { if (!byN[p.n]) { byN[p.n] = []; order.push(p.n); } byN[p.n].push(OPEN[p.i] + p.f); });
+      order.forEach(function (n, k) {
+        byN[n].forEach(function (m) {
+          var hz = 440 * Math.pow(2, (m - 69) / 12), sr = AC.sampleRate, len = Math.floor(sr * 1.4);
+          var buf = AC.createBuffer(1, len, sr), d = buf.getChannelData(0), P = Math.max(2, Math.round(sr / hz)), ring = new Float32Array(P);
+          for (var j = 0; j < P; j++) ring[j] = Math.random() * 2 - 1;
+          var idx = 0, prev = 0;
+          for (var q = 0; q < len; q++) { var v = 0.4985 * (ring[idx] + ring[(idx + 1) % P]); ring[idx] = v; idx = (idx + 1) % P; prev = prev * 0.25 + v * 0.75; d[q] = prev; }
+          var src = AC.createBufferSource(), gn = AC.createGain();
+          src.buffer = buf; gn.gain.value = 0.24; src.connect(gn); gn.connect(AC.destination); src.start(t0 + k * 0.3);
+        });
+      });
+    } catch (e) { /* no sound here */ }
+  }
+  function setupRuns() {
+    var steps = Array.prototype.slice.call(document.querySelectorAll(".step.is-run")).filter(function (s) { return s.querySelector(":scope > svg.dg") && !s.__ffRun; });
+    if (!steps.length) return;
+    if (!document.getElementById("ffg-css")) { var st = document.createElement("style"); st.id = "ffg-css"; st.textContent = css; document.head.appendChild(st); }
+    var saved = load();
+    steps.forEach(function (step, si) {
+      step.__ffRun = 1;
+      var svg0 = step.querySelector(":scope > svg.dg"), seq = step.querySelector(".seq") || step.querySelector(".sub");
+      var mark = "run:" + (step.getAttribute("data-mark") || String(si));
+      var box = document.createElement("div"); box.className = "ffg";
+      box.innerHTML = '<button type="button" aria-label="Another way to play the run, back">‹</button><span class="ffg-n">1</span><button type="button" aria-label="Another way to play the run">›</button>';
+      var why = document.createElement("span"); why.className = "ffg-why";
+      (seq || svg0).insertAdjacentElement("afterend", box); box.insertAdjacentElement("afterend", why);
+      var num = box.querySelector(".ffg-n"), list = null, idx = 0, pts0 = null, seq0 = seq ? seq.textContent : "";
+      function build() {
+        if (list) return list;
+        pts0 = readRun(svg0);
+        list = [{ pts: pts0, why: "" }];
+        if (pts0 && pts0.length >= 2) { try { list = list.concat(runWays(pts0)); } catch (e) { /* keep the page's own */ } }
+        if (list.length < 2) { box.style.display = "none"; why.style.display = "none"; }
+        return list;
+      }
+      function show(i, sound) {
+        build(); if (list.length < 2) return;
+        idx = (i + list.length) % list.length;
+        var o = list[idx], cur = step.querySelector(":scope > svg.dg"), el = idx === 0 ? svg0 : runSVGalt(o.pts);
+        if (cur !== el) cur.replaceWith(el);
+        step.classList.toggle("ff-alt", idx > 0);
+        num.textContent = (idx + 1) + "/" + list.length;
+        why.textContent = o.why;
+        if (seq) {
+          if (idx === 0) seq.textContent = seq0;
+          else { var byN = {}, ord = []; o.pts.forEach(function (p) { if (!byN[p.n]) { byN[p.n] = NN[(OPEN[p.i] + p.f) % 12]; ord.push(p.n); } }); seq.textContent = ord.map(function (n) { return n + " " + byN[n]; }).join(" · "); }
+        }
+        if (sound) pluckRun(o.pts);
+      }
+      function remember() { var o = load(); if (idx) o[mark] = list[idx].pts.map(function (p) { return p.i + ":" + p.f; }).join(" "); else delete o[mark]; save(o); }
+      box.querySelectorAll("button")[0].addEventListener("click", function (e) { e.stopPropagation(); show(idx - 1, true); remember(); });
+      box.querySelectorAll("button")[1].addEventListener("click", function (e) { e.stopPropagation(); show(idx + 1, true); remember(); });
+      lazy(step, function () {
+        build(); if (list.length < 2) return;
+        num.textContent = "1/" + list.length;
+        if (saved[mark]) for (var j = 1; j < list.length; j++) if (list[j].pts.map(function (p) { return p.i + ":" + p.f; }).join(" ") === saved[mark]) { show(j, false); break; }
+      });
+    });
+  }
   // the page draws its diagrams itself, sometimes a moment after loading: wait for them
   var tries = 0;
-  function go() { if (!setup() && ++tries < 20) setTimeout(go, 250); }
+  /* runs.js numbers a run straight through its diagrams a moment after the page draws them: the arrows read the run after that */
+  function go() { if (!setup() && ++tries < 20) { setTimeout(go, 250); return; } setTimeout(setupRuns, 900); }
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", function () { setTimeout(go, 0); });
   else setTimeout(go, 0);
 })();
