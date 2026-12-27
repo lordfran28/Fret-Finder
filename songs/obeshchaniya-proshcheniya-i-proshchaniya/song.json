@@ -4,12 +4,20 @@
  "instrument": "guitar",
  "files": [
   "index.html",
-  "obe-guitar.mp3",
-  "obe-voice.mp3.locked",
+  "obe-guitar-open.mp3",
+  "real.html",
+  "real.html.locked",
+  "obe-voice-open.mp3.locked",
+  "obe-guitar-real.mp3.locked",
+  "obe-voice-real.mp3.locked",
   "eight.html",
-  "obe-guitar-8.mp3",
-  "obe-voice-8.mp3.locked"
+  "obe-guitar-open-8.mp3",
+  "obe-voice-open-8.mp3.locked",
+  "real8.html",
+  "real8.html.locked",
+  "obe-guitar-real-8.mp3.locked",
+  "obe-voice-real-8.mp3.locked"
  ],
- "source": "Ирина Понаровская's recording (1989, in E) sent by the owner; arranged in G for baritone and classical guitar in conversation, 16 December 2026",
+ "source": "Ирина Понаровская’s recording (1989, in E) sent by the owner; arranged in G for baritone and classical guitar in conversation, 16 December 2026; brought down to the 3rd–7th fret, with the record’s riff, 27 December 2026",
  "addedAt": "2026-12-16T22:30:00Z"
 }
