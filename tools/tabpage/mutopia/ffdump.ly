@@ -1,0 +1,77 @@
+%% Fret Finder: write every note LilyPond reads from a score to a text file, as LilyPond itself
+%% understands it (pitch, moment, length, voice, the edition's finger and string numbers, ties, slurs),
+%% so the page is built from the engraver's own reading of the edition and not from a guess at its text.
+#(define ff-port (open-output-file (or (getenv "FF_OUT") "ffdump.tsv")))
+#(define (ff-mom m) (format #f "~a/~a\t~a/~a"
+   (ly:moment-main-numerator m) (ly:moment-main-denominator m)
+   (ly:moment-grace-numerator m) (ly:moment-grace-denominator m)))
+#(define ff-ids '())
+#(define (ff-id ctx)
+   (let ((p (assq ctx ff-ids)))
+     (if p (cdr p)
+         (let ((n (length ff-ids))) (set! ff-ids (cons (cons ctx n) ff-ids)) n))))
+#(define (ff-arts ev)
+   (let ((out '()))
+     (for-each (lambda (a)
+       (let* ((cl (if (ly:stream-event? a) (ly:event-property a 'class '()) (ly:music-property a 'types '())))
+              (get (lambda (k) (if (ly:stream-event? a) (ly:event-property a k) (ly:music-property a k)))))
+         (cond
+           ((memq 'fingering-event cl) (set! out (cons (format #f "f~a" (get 'digit)) out)))
+           ((memq 'string-number-event cl) (set! out (cons (format #f "s~a" (get 'string-number)) out)))
+           ((memq 'tie-event cl) (set! out (cons "tie" out)))
+           ((memq 'harmonic-event cl) (set! out (cons "harm" out)))
+           ((memq 'stroke-finger-event cl) (set! out (cons "rh" out)))
+           ((memq 'articulation-event cl) (set! out (cons (format #f "a:~a" (get 'articulation-type)) out)))
+           ((memq 'slur-event cl) (set! out (cons (format #f "slur~a" (get 'span-direction)) out)))
+           (else (set! out (cons (format #f "x:~a" (if (pair? cl) (car cl) "?")) out))))))
+       (ly:event-property ev 'articulations '()))
+     (string-join (reverse out) ",")))
+#(define (ff-voice ctx)
+   (let ((pending '()))
+     (make-engraver
+       (listeners
+         ((note-event eng ev) (set! pending (cons (cons 'n ev) pending)))
+         ((tie-event eng ev) (set! pending (cons (cons 't ev) pending)))
+         ((slur-event eng ev) (set! pending (cons (cons 's ev) pending)))
+         ((fingering-event eng ev) (set! pending (cons (cons 'f ev) pending)))
+         ((string-number-event eng ev) (set! pending (cons (cons 'g ev) pending)))
+         ((articulation-event eng ev) (set! pending (cons (cons 'a ev) pending)))
+         ((trill-span-event eng ev) (set! pending (cons (cons 'r ev) pending)))
+         ((glissando-event eng ev) (set! pending (cons (cons 'l ev) pending)))
+         ((harmonic-event eng ev) (set! pending (cons (cons 'h ev) pending))))
+       ((process-music eng)
+        (let ((now (ff-mom (ly:context-current-moment ctx))) (id (ff-id ctx))
+              (staff (format #f "~a~a" (ly:context-name (ly:context-parent ctx)) (ff-id (ly:context-parent ctx)))))
+          (for-each (lambda (p)
+            (let ((k (car p)) (ev (cdr p)))
+              (case k
+                ((n) (let ((pt (ly:event-property ev 'pitch)))
+                       (format ff-port "N\t~a\t~a\t~a\t~a\t~a\t~a\t~a\t~a\n" id staff now
+                         (ly:pitch-semitones pt) (ff-mom (ly:event-property ev 'length))
+                         (ly:context-property ctx 'clefTransposition 0) (ff-arts ev) (ly:context-id ctx))))
+                ((t) (format ff-port "T\t~a\t~a\t~a\n" id staff now))
+                ((s) (format ff-port "S\t~a\t~a\t~a\t~a\n" id staff now (ly:event-property ev 'span-direction)))
+                ((f) (format ff-port "F\t~a\t~a\t~a\t~a\n" id staff now (ly:event-property ev 'digit)))
+                ((g) (format ff-port "G\t~a\t~a\t~a\t~a\n" id staff now (ly:event-property ev 'string-number)))
+                ((a) (format ff-port "A\t~a\t~a\t~a\t~a\n" id staff now (ly:event-property ev 'articulation-type)))
+                ((r) (format ff-port "A\t~a\t~a\t~a\ttrillspan\n" id staff now))
+                ((l) (format ff-port "A\t~a\t~a\t~a\tglissando\n" id staff now))
+                ((h) (format ff-port "A\t~a\t~a\t~a\tharmonic\n" id staff now)))))
+            (reverse pending))
+          (set! pending '())
+          (force-output ff-port))))))
+#(define (ff-score ctx)
+   (make-engraver
+     ((process-music eng)
+      (let ((mp (ly:context-property ctx 'measurePosition))
+            (ml (ly:context-property ctx 'measureLength))
+            (ts (ly:context-property ctx 'timeSignatureFraction)))
+        (format ff-port "B\t~a\t~a\t~a\t~a\t~a\t~a\n" (ff-mom (ly:context-current-moment ctx))
+          (ly:context-property ctx 'currentBarNumber) (ff-mom mp) (ff-mom ml)
+          (if (pair? ts) (format #f "~a/~a" (car ts) (cdr ts)) "?")
+          (let ((t (ly:context-property ctx 'tempoWholesPerMinute #f)))
+            (if (ly:moment? t) (ff-mom t) "-")))))))
+\layout {
+  \context { \Voice \consists #ff-voice }
+  \context { \Score \consists #ff-score }
+}
