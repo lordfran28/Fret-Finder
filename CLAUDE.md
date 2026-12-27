@@ -36,6 +36,10 @@ Below the songs, the library lists **Exercises**: long entries built from the gu
 - **The books stay off the site.** Each exercise is ours, set on the chords of one of the owner's songs. Next to it goes a short quote of the original's opening figure (a beat or two, never the whole exercise), a plain description of what the original does, and its page in the owner's copy. Public-domain works (Carcassi, Sor's notes, Broca) may go up complete, with our own fingerings where an edition's are someone else's.
 - The pages are built in `/home/claude/studies/` (`study_page.py`, one folder per entry) on a copy of the song template in which a two-line step may hold one note or two.
 
+## The paintings (27 December 2026)
+
+His choice: Rosso Fiorentino's angel with the lute (Uffizi, 1521) is the title painting. Watteau's Mezzetin, which had the title until then, and Manfredi's young lute player stand as two framed plates after the songs, cut into the same silk. `assets/angel-rosso.jpg`, `assets/mezzetin-watteau.jpg`, `assets/lute-player-manfredi.jpg`; the full-size originals are in Valve Finder's `assets/source`. Only real, public-domain paintings, never drawn or generated ones.
+
 ## What the site is for
 
 The owner sings and plays guitar at the same time. He feeds Fret Finder a song file and wants back a page he can play from: every bar in playing order, one diagram per hand position, notes numbered in the order they're played, the singing line with its chord changes over the words, and sound to check it by ear.

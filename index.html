@@ -15,7 +15,7 @@
 @font-face{font-family:"EB Garamond";font-style:italic;font-weight:400 800;font-display:swap;src:url("assets/fonts/eb-garamond-latin-wght-italic.woff2") format("woff2")}
 @font-face{font-family:"IM Fell French Canon";font-style:normal;font-weight:400;font-display:swap;src:url("assets/fonts/im-fell-french-canon-latin-400-normal.woff2") format("woff2")}
 @font-face{font-family:"IM Fell French Canon";font-style:italic;font-weight:400;font-display:swap;src:url("assets/fonts/im-fell-french-canon-latin-400-italic.woff2") format("woff2")}
-/* Valve Finder's sister. One music-stand column; a framed hero sets Watteau's Mezzetin, playing his guitar, into a
+/* Valve Finder's sister. One music-stand column; a framed hero sets Rosso Fiorentino's angel, playing a lute, into a
    17th-century Venetian damask; songs sit on parchment cards; one Baroque lute or guitar player,
    drawn faintly, stands behind each song and changes every time a song is opened. */
 :root{
@@ -65,19 +65,27 @@ a{color:var(--accent)}
 .hero{position:relative;overflow:hidden;isolation:isolate;height:27rem;background:var(--bg);border:1px solid var(--line)}
 .hero::after{content:"";position:absolute;inset:5px;border:1px solid var(--line);pointer-events:none;z-index:4}
 .hero-silk{position:absolute;inset:0;background:var(--textile) 0% 30%/max(150%,40rem) auto no-repeat;opacity:var(--hero-alpha)}
-.hero-fig{position:absolute;right:-18%;top:-6%;height:86%;width:auto;max-width:none;
-  -webkit-mask-image:radial-gradient(ellipse 48% 60% at 50% 46%,#000 50%,transparent 100%);
-  mask-image:radial-gradient(ellipse 48% 60% at 50% 46%,#000 50%,transparent 100%)}
+.hero-fig{position:absolute;right:-14%;top:-2%;height:66%;width:auto;max-width:none;
+  -webkit-mask-image:radial-gradient(ellipse 50% 56% at 50% 48%,#000 46%,transparent 100%);
+  mask-image:radial-gradient(ellipse 50% 56% at 50% 48%,#000 46%,transparent 100%)}
 .hero-veil{position:absolute;inset:0;background:linear-gradient(to top,var(--veil) 0%,var(--veil) 30%,transparent 52%)}
 .hero-title{position:absolute;left:1.35rem;right:1.35rem;bottom:1.3rem;display:flex;flex-direction:column;gap:6px;color:var(--ink);text-decoration:none;z-index:3}
 @media (min-width:600px){
   .hero{height:24rem}
-  .hero-fig{right:-6%;top:-6%;height:118%;
-    -webkit-mask-image:radial-gradient(ellipse 44% 56% at 50% 48%,#000 42%,transparent 100%);
-    mask-image:radial-gradient(ellipse 44% 56% at 50% 48%,#000 42%,transparent 100%)}
+  .hero-fig{right:-7%;top:-8%;height:116%;
+    -webkit-mask-image:radial-gradient(ellipse 47% 54% at 50% 48%,#000 40%,transparent 100%);
+    mask-image:radial-gradient(ellipse 47% 54% at 50% 48%,#000 40%,transparent 100%)}
   .hero-veil{background:radial-gradient(ellipse 70% 85% at 0% 100%,var(--veil) 0%,var(--veil) 38%,transparent 72%)}
   .hero-title{right:auto;max-width:22rem;bottom:1.8rem;left:1.8rem}
 }
+/* Two more players, framed like the title, after the songs: Watteau's Mezzetin and Manfredi's lutenist */
+.plates{display:grid;grid-template-columns:1fr;gap:14px;margin-top:10px}
+.plate{position:relative;overflow:hidden;isolation:isolate;height:21rem;margin:0;background:var(--bg);border:1px solid var(--line)}
+.plate::after{content:"";position:absolute;inset:5px;border:1px solid var(--line);pointer-events:none;z-index:2}
+.plate img{position:absolute;left:50%;top:50%;height:104%;width:auto;max-width:none;transform:translate(-50%,-50%);
+  -webkit-mask-image:radial-gradient(ellipse 52% 54% at 50% 50%,#000 52%,transparent 100%);
+  mask-image:radial-gradient(ellipse 52% 54% at 50% 50%,#000 52%,transparent 100%)}
+@media (min-width:600px){.plates{grid-template-columns:1fr 1fr}.plate{height:24rem}}
 .eyebrow{font-variant-caps:all-small-caps;letter-spacing:.12em;font-size:1.05rem;color:var(--accent);font-weight:600;line-height:1}
 .lede{margin:0;font-style:italic;color:var(--muted);font-size:1.08rem;line-height:1.3}
 .in-song .hero{height:5.5rem}
@@ -289,7 +297,7 @@ svg.box,svg.strip{display:block;overflow:visible;font-family:var(--body)}
 <div class="wrap">
   <header class="hero">
     <div class="hero-silk" aria-hidden="true"></div>
-    <img class="hero-fig" src="assets/mezzetin-watteau.jpg" width="970" height="1250" alt="Mezzetin playing a guitar in a garden, from Watteau's painting">
+    <img class="hero-fig" src="assets/angel-rosso.jpg" width="1500" height="1198" alt="An angel playing a lute, from Rosso Fiorentino's painting">
     <div class="hero-veil" aria-hidden="true"></div>
     <a class="hero-title" href="#">
       <span class="eyebrow">For the guitar</span>
@@ -336,8 +344,12 @@ svg.box,svg.strip{display:block;overflow:visible;font-family:var(--body)}
       </div>
     </div>
 
+    <div class="plates">
+      <figure class="plate"><div class="hero-silk" aria-hidden="true"></div><img src="assets/mezzetin-watteau.jpg" width="970" height="1250" loading="lazy" alt="Mezzetin playing a guitar in a garden, from Watteau's painting"></figure>
+      <figure class="plate"><div class="hero-silk" aria-hidden="true"></div><img src="assets/lute-player-manfredi.jpg" width="675" height="900" loading="lazy" alt="A young man in a feathered hat playing a lute, from Manfredi's painting"></figure>
+    </div>
     <footer class="foot">
-      <p class="credits">Watteau, <a href="https://www.metmuseum.org/art/collection/search/437926" target="_blank" rel="noopener">Mezzetin</a> · Venetian damask, <a href="https://www.metmuseum.org/art/collection/search/216471" target="_blank" rel="noopener">The Met</a> · Guitar recordings, <a href="https://theremin.music.uiowa.edu/MISguitar.html" target="_blank" rel="noopener">University of Iowa</a> · For the trumpet, <a href="https://lordfran28.github.io/Valve-Finder/">Valve Finder</a></p>
+      <p class="credits">Rosso Fiorentino, <a href="https://www.uffizi.it/en/artworks/angel-playing-the-lute" target="_blank" rel="noopener">Angel Playing the Lute</a> · Bartolomeo Manfredi, Lute Player · Watteau, <a href="https://www.metmuseum.org/art/collection/search/437926" target="_blank" rel="noopener">Mezzetin</a> · Venetian damask, <a href="https://www.metmuseum.org/art/collection/search/216471" target="_blank" rel="noopener">The Met</a> · Guitar recordings, <a href="https://theremin.music.uiowa.edu/MISguitar.html" target="_blank" rel="noopener">University of Iowa</a> · For the trumpet, <a href="https://lordfran28.github.io/Valve-Finder/">Valve Finder</a></p>
       <p class="credits">Behind the songs: Baburen, ter Brugghen, Hals, Honthorst, Netscher, Caravaggio, Leyster, Bronckhorst, the Master of the Annunciation to the Shepherds, Andreotti, Sani.</p>
     </footer>
   </section>
