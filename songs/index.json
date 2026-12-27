@@ -1,6 +1,6 @@
 {
  "app": "Fret Finder",
- "generatedAt": "2026-12-27T21:00:57Z",
+ "generatedAt": "2026-12-27T21:32:52Z",
  "songs": [
   {
    "id": "i-wonder-whos-kissing-her-now",
@@ -919,6 +919,15 @@
    "kind": "arrangement",
    "instrument": "guitar",
    "addedAt": "2026-12-27T21:00:56Z"
+  },
+  {
+   "id": "noch",
+   "file": "songs/noch/",
+   "page": "songs/noch/",
+   "title": "Ночь",
+   "kind": "arrangement",
+   "instrument": "guitar",
+   "addedAt": "2026-12-27T21:32:52Z"
   }
  ]
 }
