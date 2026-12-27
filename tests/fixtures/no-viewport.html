@@ -1,0 +1,21 @@
+<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="ff-locked-file" content="copy.locked"><meta name="ff-locked-back" content="about:blank">
+<title>Fixture: a locked copy without a viewport tag</title>
+<!-- The stub of a locked copy. The key, the file and the unlocking are stood in for here, so only what
+     locked-page.js does with the opened page is tested: the copy below has no viewport tag, as the copies of
+     about twenty song pages had (27 December 2026), and must not open at desktop width on a phone. -->
+<script>
+try { localStorage.setItem("ff.voicekey", "A".repeat(43)); } catch (e) {}
+(function () {
+  var COPY = "<title>copy</title><p>the copy</p>";
+  var P = SubtleCrypto.prototype, ok = function (v) { return function () { return Promise.resolve(v); }; };
+  P.importKey = ok({}); P.deriveKey = ok({}); P.deriveBits = ok(new ArrayBuffer(32));
+  P.decrypt = ok(new TextEncoder().encode(COPY).buffer);
+  window.fetch = function (u) {
+    if (/voice-key\.json/.test(u)) return Promise.resolve({ ok: true, json: ok({ x: "", y: "" }) });
+    var b = new Uint8Array(90); b.set([70, 70, 86, 49]);
+    return Promise.resolve({ ok: true, arrayBuffer: ok(b.buffer) });
+  };
+})();
+</script>
+<script src="../../assets/locked-page.js"></script></head><body></body></html>

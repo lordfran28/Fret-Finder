@@ -1,0 +1,18 @@
+<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Fixture: the low option on a long song</title>
+<!-- 240 chord diagrams, all in one low-option group, as on a whole song kept low (Brucio di te, 27 December 2026:
+     one tap on the first arrow worked out every diagram's list and froze the page for seconds).
+     Bar 0's low grip is also one the arrows find by themselves, so the list must not show it twice. -->
+<div id="tb-full"><div class="fbar" id="bars"></div></div>
+<script>
+var DATA = { tracks: [{ key: "full", bars: [] }] };
+(function () {
+  var h = "";
+  for (var i = 0; i < 240; i++) {
+    DATA.tracks[0].bars.push({ label: String(i + 1), items: [["C", "Am", [5, -1, -1, 5, 5, 5]]], low: { g: 0, grips: [["Am", [-1, 0, 2, 2, 1, 0]]], why: "Low option: near the nut" } });
+    h += '<div class="step" data-mark="fs-full-' + i + '-0"><span class="sn">Am</span><svg class="dg" viewBox="0 0 108 98" role="img" aria-label="Am, 5xx555"><circle class="root" cx="12" cy="25" r="5.4"/></svg><span class="sub">5xx555</span></div>';
+  }
+  document.getElementById("bars").innerHTML = h;
+})();
+</script>
+<script src="../../assets/grips.js" defer></script>

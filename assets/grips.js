@@ -624,6 +624,8 @@
         if (i >= 0 && i < NSTR && g0.f[i] >= 0) degs[(OPEN[i] + g0.f[i]) % 12] = t.textContent;
       });
       var list = null, idx = 0, mark = step.getAttribute("data-mark") || String(si);
+      var lowOn = false;   // the low option drawn before this diagram's list was worked out
+      function lowAt() { for (var j = 1; j < list.length; j++) if (list[j].low) return j; return -1; }
       function build() {
         if (list) return list;
         var near = [];
@@ -640,8 +642,11 @@
         // (the same grip with a low string added under it is no longer offered: one finger put on or taken off
         // is the same chord, not another way to play it. His rule, 17 December 2026.)
         // never the same grip twice in one list
-        var seenF = {};
-        list = list.filter(function (o) { var kk = (o.name || "") + "|" + fstr(o.f); if (seenF[kk]) return false; seenF[kk] = 1; return true; });
+        // (an entry without a name is the page's own chord, so "Am" and no name are the same chord here; the
+        // diagram's own grip under another heading is the same drawing again and goes too)
+        var seenF = {}, own = plain(g0.name);
+        list = list.filter(function (o) { var kk = plain(o.name || own) + "|" + fstr(o.f); if (seenF[kk]) return false; seenF[kk] = 1; return true; });
+        if (lowOn) { idx = lowAt(); if (idx < 0) { idx = 0; lowOn = false; } }
         return list;
       }
       var box = document.createElement("div");
@@ -652,43 +657,68 @@
       box.insertAdjacentElement("afterend", why);
       var num = box.querySelector(".ffg-n");
       num.textContent = "1";
-      function show(i, sound) {
-        build();
-        idx = (i + list.length) % list.length;
-        var o = list[idx], cur = step.querySelector(":scope > svg.dg");
-        var el = idx === 0 ? svg0 : chordSVG(o.f, o.name || plain(g0.name), o.name ? null : degs);
+      function draw(o, own) {
+        var cur = step.querySelector(":scope > svg.dg");
+        var el = own ? svg0 : chordSVG(o.f, o.name || plain(g0.name), o.name ? null : degs);
         if (cur !== el) cur.replaceWith(el);
         if (sn) sn.textContent = o.name ? disp(o.name) : name0;
-        if (sub) sub.textContent = idx === 0 ? sub0 : fstr(o.f);
-        step.classList.toggle("ff-alt", idx > 0);
+        if (sub) sub.textContent = own ? sub0 : fstr(o.f);
+        step.classList.toggle("ff-alt", !own);
         step.classList.toggle("ff-low", !!o.low);
         why.classList.toggle("low", !!o.low);
         why.classList.toggle("was", !!o.was);
-        if (idx > 0) step.setAttribute("data-ff-alt", "1"); else step.removeAttribute("data-ff-alt");
+        if (!own) step.setAttribute("data-ff-alt", "1"); else step.removeAttribute("data-ff-alt");
+        why.textContent = own ? "" : (o.low || o.was) ? o.why : (o.name ? "Another chord: " + o.why : o.why);
+      }
+      function show(i, sound) {
+        build();
+        idx = (i + list.length) % list.length;
+        var o = list[idx];
+        lowOn = false;
+        draw(o, idx === 0);
         num.textContent = (idx + 1) + "/" + list.length;
-        why.textContent = idx === 0 ? "" : (o.low || o.was) ? o.why : (o.name ? "Another chord: " + o.why : o.why);
         if (sound) strum(o.f);
+      }
+      /* The low option switches a whole progression, often every diagram of the song. Each of those only needs
+         its own low grip drawn: working out every diagram's full list at one tap froze a phone for half a minute
+         (27 December 2026). The list comes later, when the diagram is on screen or its arrows are tapped. */
+      function low(on, kept) {   // kept: the device's choices for this page, read once and written once for the whole group
+        if (list) {
+          var j = on ? lowAt() : 0;
+          if (j >= 0 && (on ? !list[idx].low : list[idx].low)) { show(j, false); if (j) kept[mark] = fstr(list[j].f) + "|" + (list[j].name || ""); else delete kept[mark]; }
+          return;
+        }
+        if (on === lowOn) return;
+        lowOn = on;
+        draw(on ? lo0 : { name: null, f: g0.f }, !on);
+        if (on) kept[mark] = fstr(lo0.f) + "|" + (lo0.name || ""); else delete kept[mark];
       }
       // the low option belongs to a whole progression: the other diagrams of its group follow
       function follow(was) {
-        var now = list[idx].low || "", before = was || "";
-        if (now) (groups[now] || []).forEach(function (h) { if (h.self !== step) h.set(true); });
-        else if (before) (groups[before] || []).forEach(function (h) { if (h.self !== step) h.set(false); });
+        var now = list[idx].low || "", before = was || "", g = now || before;
+        if (!g || now === before) return;
+        var kept = load();
+        (groups[g] || []).forEach(function (h) { if (h.self !== step) h.set(!!now, kept); });
+        save(kept);
       }
-      function pick(i) { var was = list && list[idx] ? list[idx].low : ""; show(i, true); remember(); follow(was); }
-      box.querySelectorAll("button")[0].addEventListener("click", function (e) { e.stopPropagation(); pick(idx - 1); });
-      box.querySelectorAll("button")[1].addEventListener("click", function (e) { e.stopPropagation(); pick(idx + 1); });
+      function pick(d) { build(); var was = list[idx] ? list[idx].low : ""; show(idx + d, true); remember(); follow(was); }
+      box.querySelectorAll("button")[0].addEventListener("click", function (e) { e.stopPropagation(); pick(-1); });
+      box.querySelectorAll("button")[1].addEventListener("click", function (e) { e.stopPropagation(); pick(1); });
       var lo0 = lowOption(step, step.__ffK);
-      if (lo0) (groups[lo0.low] = groups[lo0.low] || []).push({ self: step, set: function (on) { build(); var j = on ? 1 : 0; if (on ? !list[idx].low : list[idx].low) { show(j, false); remember(); } } });
+      if (lo0) (groups[lo0.low] = groups[lo0.low] || []).push({ self: step, set: low });
       function remember() { var o = load(); if (idx) o[mark] = fstr(list[idx].f) + "|" + (list[idx].name || ""); else delete o[mark]; save(o); }
-      if (saved[mark]) {
+      var want = saved[mark];
+      if (want && lo0 && want === fstr(lo0.f) + "|" + (lo0.name || "")) {
+        // a song kept on its low option: every diagram only draws its low grip when the page opens
+        lowOn = true; draw(lo0, false); want = null;
+      }
+      if (want) {
         build();
-        var want = saved[mark];
         for (var j = 1; j < list.length; j++) if (fstr(list[j].f) + "|" + (list[j].name || "") === want) { show(j, false); break; }
       } else {
         // the count shows once the list is known. The list is only worked out for diagrams on or near the screen:
         // working it out for every diagram of a long page kept a phone busy for minutes and made playing stutter
-        lazy(step, function () { build(); num.textContent = "1/" + list.length; });
+        lazy(step, function () { build(); num.textContent = (idx + 1) + "/" + list.length; });
       }
     });
     return true;
