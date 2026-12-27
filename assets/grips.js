@@ -559,6 +559,21 @@
     return keep.slice(0, 4);
   }
 
+  /* a bar that got a bass line keeps its chord, so there is no replaced chord to show. Its row in cp-data.replaced says
+     so with `was` = {c, f, why}: the chord the line follows and what the picking did there. The arrows then end with the
+     bar as it was: under a run, the chord in place of the run; under a chord with bass notes drawn in it, the chord alone. */
+  function wasRow(step) {
+    if (!CP || !CP.replaced || !D || !D.tracks) return null;
+    var m = /^fs-(.+)-(\d+)-(\d+)$/.exec((step.getAttribute("data-mark") || "").split(" ")[0]);
+    if (!m) return null;
+    var T = D.tracks.filter(function (t) { return (t.key || "full") === m[1]; })[0];
+    var B = T && T.bars && T.bars[+m[2]];
+    if (!B) return null;
+    return CP.replaced.filter(function (r) {
+      return r.was && r.was.f && String(r.where || "").replace(/^Bars?\s+/, "").split(/[\u2013\u2014-]/)[0].trim() === String(B.label);
+    })[0] || null;
+  }
+
   /* the low version of the whole progression, when the page gives one */
   function lowOption(step, k) {
     if (!D || !D.tracks) return null;
@@ -639,13 +654,15 @@
         var same = sameChord(g0.f, near), first = [{ name: null, f: g0.f, why: "" }].concat(wasHere(step, step.__ffK), lo ? [lo] : [], same);
         var more = []; try { more = moreShapes(g0.f, plain(g0.name), near, first.filter(function (o) { return !o.name; })); } catch (e) { more = []; }
         list = first.concat(more, pageOptions(step, step.__ffK, nChords));
+        var wr = svg0.querySelector("circle.mvdot") ? wasRow(step) : null;
+        if (wr && plain(wr.was.c) === plain(g0.name)) list.splice(1, 0, { name: null, f: pad(wr.was.f), was: 1, asWas: 1, why: wr.was.why });
         // (the same grip with a low string added under it is no longer offered: one finger put on or taken off
         // is the same chord, not another way to play it. His rule, 17 December 2026.)
         // never the same grip twice in one list
         // (an entry without a name is the page's own chord, so "Am" and no name are the same chord here; the
         // diagram's own grip under another heading is the same drawing again and goes too)
         var seenF = {}, own = plain(g0.name);
-        list = list.filter(function (o) { var kk = plain(o.name || own) + "|" + fstr(o.f); if (seenF[kk]) return false; seenF[kk] = 1; return true; });
+        list = list.filter(function (o) { if (o.asWas) return true; var kk = plain(o.name || own) + "|" + fstr(o.f); if (seenF[kk]) return false; seenF[kk] = 1; return true; });
         if (lowOn) { idx = lowAt(); if (idx < 0) { idx = 0; lowOn = false; } }
         return list;
       }
@@ -919,30 +936,35 @@
         pts0 = readRun(svg0);
         list = [{ pts: pts0, why: "" }];
         if (pts0 && pts0.length >= 2) { try { list = list.concat(runWays(pts0)); } catch (e) { /* keep the page's own */ } }
+        var wr = wasRow(step);
+        if (wr) list.push({ pts: [], chord: { name: plain(wr.was.c), f: pad(wr.was.f) }, why: wr.was.why });
         if (list.length < 2) { box.style.display = "none"; why.style.display = "none"; }
         return list;
       }
       function show(i, sound) {
         build(); if (list.length < 2) return;
         idx = (i + list.length) % list.length;
-        var o = list[idx], cur = step.querySelector(":scope > svg.dg"), el = idx === 0 ? svg0 : runSVGalt(o.pts);
+        var o = list[idx], cur = step.querySelector(":scope > svg.dg"), el = idx === 0 ? svg0 : o.chord ? chordSVG(o.chord.f, o.chord.name, null) : runSVGalt(o.pts);
         if (cur !== el) cur.replaceWith(el);
         step.classList.toggle("ff-alt", idx > 0);
         num.textContent = (idx + 1) + "/" + list.length;
         why.textContent = o.why;
+        why.classList.toggle("was", !!o.chord);
         if (seq) {
           if (idx === 0) seq.textContent = seq0;
+          else if (o.chord) seq.textContent = disp(o.chord.name) + " " + fstr(o.chord.f);
           else { var byN = {}, ord = []; o.pts.forEach(function (p) { if (!byN[p.n]) { byN[p.n] = NN[(OPEN[p.i] + p.f) % 12]; ord.push(p.n); } }); seq.textContent = ord.map(function (n) { return n + " " + byN[n]; }).join(" · "); }
         }
-        if (sound) pluckRun(o.pts);
+        if (sound) { if (o.chord) strum(o.chord.f); else pluckRun(o.pts); }
       }
-      function remember() { var o = load(); if (idx) o[mark] = list[idx].pts.map(function (p) { return p.i + ":" + p.f; }).join(" "); else delete o[mark]; save(o); }
+      function keyOf(o) { return o.chord ? "was" : o.pts.map(function (p) { return p.i + ":" + p.f; }).join(" "); }
+      function remember() { var o = load(); if (idx) o[mark] = keyOf(list[idx]); else delete o[mark]; save(o); }
       box.querySelectorAll("button")[0].addEventListener("click", function (e) { e.stopPropagation(); show(idx - 1, true); remember(); });
       box.querySelectorAll("button")[1].addEventListener("click", function (e) { e.stopPropagation(); show(idx + 1, true); remember(); });
       lazy(step, function () {
         build(); if (list.length < 2) return;
         num.textContent = "1/" + list.length;
-        if (saved[mark]) for (var j = 1; j < list.length; j++) if (list[j].pts.map(function (p) { return p.i + ":" + p.f; }).join(" ") === saved[mark]) { show(j, false); break; }
+        if (saved[mark]) for (var j = 1; j < list.length; j++) if (keyOf(list[j]) === saved[mark]) { show(j, false); break; }
       });
     });
   }
