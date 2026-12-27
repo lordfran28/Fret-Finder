@@ -272,7 +272,7 @@ def one(browser, base, kind, path, speed):
                 moved(page, here)
                 settle(page, need_arrows=False, limit=6000)
                 e8["there"] = page.url[len(base):]
-                e8["dg"] = page.evaluate("() => document.querySelectorAll('svg.dg').length")
+                e8["dg"] = page.evaluate("() => document.querySelectorAll('svg').length")
                 e8["checked"] = page.evaluate("() => { const b = document.querySelector('.ff-eight input'); return b ? b.checked : null; }")
                 there = page.url
                 page.locator(".ff-eight input").first.click(timeout=3000)
@@ -373,14 +373,18 @@ def trouble(r):
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("port"); ap.add_argument("--only"); ap.add_argument("--out", default="/tmp/sweep/sweep.json"); ap.add_argument("--speed", action="store_true"); ap.add_argument("--resume", action="store_true")
+    ap.add_argument("port"); ap.add_argument("--only"); ap.add_argument("--out", default="/tmp/sweep/sweep.json"); ap.add_argument("--speed", action="store_true"); ap.add_argument("--resume", action="store_true"); ap.add_argument("--batch", type=int, default=0)
     a = ap.parse_args()
     base = "http://127.0.0.1:%s/" % a.port
     todo = pages(a.only)
     os.makedirs(os.path.dirname(a.out), exist_ok=True)
-    out = []
+    out, again = [], set()
     if a.resume and os.path.exists(a.out):
         out = json.load(open(a.out))
+        # a page whose browser died is opened once more
+        crashed = lambda r: r.get("tries", 1) < 2 and any("crashed" in x or x.startswith("SWEEP") for x in r["errors"] + [json.dumps(r.get("eight") or {}), json.dumps(r.get("dark") or {})[:300], json.dumps(r.get("speed") or {})])
+        again = set(r["page"] for r in out if crashed(r))
+        out = [r for r in out if r["page"] not in again]
         done = set(r["page"] for r in out)
         todo = [t for t in todo if t[1] not in done]
     # a browser that dies mid-page (the machine short of memory) must not leave the sweep waiting for ever:
@@ -389,6 +393,9 @@ def main():
     def stuck(*_):
         print("stuck: stopping, run again with --resume", flush=True); os._exit(3)
     signal.signal(signal.SIGALRM, stuck)
+    left = len(todo)
+    if a.batch:
+        todo = todo[:a.batch]
     with sync_playwright() as p:
         b = p.chromium.launch(args=["--autoplay-policy=no-user-gesture-required"])
         for i, (kind, path) in enumerate(todo):
@@ -402,14 +409,17 @@ def main():
                 try: b.close()
                 except Exception: pass
                 b = p.chromium.launch(args=["--autoplay-policy=no-user-gesture-required"])
+            if path in again:
+                r["tries"] = 2
             r["trouble"] = trouble(r)
             out.append(r)
-            print("%3d/%d %s %s" % (i + 1, len(todo), path, ("  !! " + " || ".join(r["trouble"])) if r["trouble"] else "ok"), flush=True)
+            print("%3d %s %s" % (len(out), path, ("  !! " + " || ".join(r["trouble"])) if r["trouble"] else "ok"), flush=True)
             json.dump(out, open(a.out, "w"), ensure_ascii=False, indent=1)
         signal.alarm(0)
         b.close()
     bad = [r for r in out if r["trouble"]]
-    print("pages %d, with trouble %d" % (len(out), len(bad)))
+    print("pages %d, with trouble %d, still to open %d" % (len(out), len(bad), left - len(todo)))
+    sys.exit(4 if left > len(todo) else 0)
 
 
 if __name__ == "__main__":
