@@ -1,6 +1,6 @@
 {
  "app": "Fret Finder",
- "generatedAt": "2026-12-27T20:40:09Z",
+ "generatedAt": "2026-12-27T21:00:57Z",
  "songs": [
   {
    "id": "i-wonder-whos-kissing-her-now",
@@ -901,6 +901,24 @@
    "kind": "arrangement",
    "instrument": "guitar",
    "addedAt": "2026-12-27T20:40:08Z"
+  },
+  {
+   "id": "stariy-klen",
+   "file": "songs/stariy-klen/",
+   "page": "songs/stariy-klen/",
+   "title": "Старый клён",
+   "kind": "arrangement",
+   "instrument": "guitar",
+   "addedAt": "2026-12-27T21:00:56Z"
+  },
+  {
+   "id": "ty-moy-bog",
+   "file": "songs/ty-moy-bog/",
+   "page": "songs/ty-moy-bog/",
+   "title": "Ты мой бог",
+   "kind": "arrangement",
+   "instrument": "guitar",
+   "addedAt": "2026-12-27T21:00:56Z"
   }
  ]
 }

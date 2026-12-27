@@ -1,0 +1,23 @@
+{
+ "title": "Старый клён",
+ "kind": "arrangement",
+ "instrument": "guitar",
+ "files": [
+  "index.html",
+  "klen-guitar-open.mp3",
+  "real.html",
+  "real.html.locked",
+  "klen-voice-open.mp3.locked",
+  "klen-guitar-real.mp3.locked",
+  "klen-voice-real.mp3.locked",
+  "eight.html",
+  "klen-guitar-open-8.mp3",
+  "klen-voice-open-8.mp3.locked",
+  "real8.html",
+  "real8.html.locked",
+  "klen-guitar-real-8.mp3.locked",
+  "klen-voice-real-8.mp3.locked"
+ ],
+ "source": "Вячеслав Ольховский’s recording sent by the owner (D minor, then E minor), taken down from the record in its own keys in conversation, 27 December 2026",
+ "addedAt": "2026-12-27T21:00:56Z"
+}
