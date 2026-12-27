@@ -1,6 +1,6 @@
 {
  "app": "Fret Finder",
- "generatedAt": "2026-12-27T20:20:52Z",
+ "generatedAt": "2026-12-27T20:40:09Z",
  "songs": [
   {
    "id": "i-wonder-whos-kissing-her-now",
@@ -883,6 +883,24 @@
    "kind": "arrangement",
    "instrument": "guitar",
    "addedAt": "2026-12-27T20:20:37Z"
+  },
+  {
+   "id": "send-her-to-me",
+   "file": "songs/send-her-to-me/",
+   "page": "songs/send-her-to-me/",
+   "title": "Send Her to Me",
+   "kind": "arrangement",
+   "instrument": "guitar",
+   "addedAt": "2026-12-27T20:40:07Z"
+  },
+  {
+   "id": "dicitencello-vuje",
+   "file": "songs/dicitencello-vuje/",
+   "page": "songs/dicitencello-vuje/",
+   "title": "Dicitencello vuje",
+   "kind": "arrangement",
+   "instrument": "guitar",
+   "addedAt": "2026-12-27T20:40:08Z"
   }
  ]
 }
