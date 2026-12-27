@@ -28,6 +28,9 @@ def shelf_look(html, instrument="guitar", back="../../"):
     """Fret Finder's look, the way back, the singer's track, the ringing dots, the speeds and the grip arrows."""
     # Fret Finder's look goes in the head; a way back to the songs goes at the top of the body.
     shelf = '<link rel="stylesheet" href="../../assets/shelf.css">'
+    # a page without a viewport tag opens at desktop width on a phone, shrunk to a third
+    if not re.search(r'<meta[^>]+name=["\']?viewport', html, re.I):
+        shelf = '<meta name="viewport" content="width=device-width,initial-scale=1">' + shelf
     bar = ('<header class="ff-shelf"><a href="%s">&larr; Fret Finder</a>'
            '<span class="ff-mark">%s</span></header>' % (back, instrument.capitalize()))
     html = re.sub(r'<link rel="stylesheet" href="\.\./\.\./assets/shelf\.css">', "", html)

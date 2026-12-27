@@ -62,6 +62,8 @@
       Array.prototype.forEach.call(document.querySelectorAll('meta[name="ff-also"]'), function (m) {
         var f = m.getAttribute("content"); if (/^[a-z0-9-]+\.js$/.test(f)) html += '\n<script src="' + base + f + '" defer></script>';
       });
+      /* a copy made from a page without a viewport tag would open at desktop width on a phone, shrunk to a third */
+      if (!/<meta[^>]+name=["']?viewport/i.test(html)) html = '<meta name="viewport" content="width=device-width,initial-scale=1">' + html;
       document.open(); document.write(html); document.close();
     })
     .catch(back);

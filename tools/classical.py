@@ -44,6 +44,9 @@ def tab_look(html):
     """A tab page (<meta name="ff-page" content="tab">) plays and lights itself: it gets Fret Finder's colours and
     type and the way back, and none of the scripts made for the arrangement pages' diagrams."""
     shelf = '<link rel="stylesheet" href="../../assets/shelf.css">'
+    # a page without a viewport tag opens at desktop width on a phone, shrunk to a third
+    if not re.search(r'<meta[^>]+name=["\']?viewport', html, re.I):
+        shelf = '<meta name="viewport" content="width=device-width,initial-scale=1">' + shelf
     bar = ('<header class="ff-shelf"><a href="../../">&larr; Fret Finder</a>'
            '<span class="ff-mark">Classical</span></header>')
     html = html.replace(shelf, "").replace("</head>", shelf + "</head>", 1)

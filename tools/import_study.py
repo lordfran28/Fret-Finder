@@ -28,6 +28,9 @@ def main():
 
     html = open(a.page, encoding="utf-8").read()
     shelf = '<link rel="stylesheet" href="../../assets/shelf.css">'
+    # a page without a viewport tag opens at desktop width on a phone, shrunk to a third
+    if not re.search(r'<meta[^>]+name=["\']?viewport', html, re.I):
+        shelf = '<meta name="viewport" content="width=device-width,initial-scale=1">' + shelf
     bar = ('<header class="ff-shelf"><a href="../../">&larr; Fret Finder</a>'
            '<span class="ff-mark">Exercises</span></header>')
     html = html.replace(shelf, "")
