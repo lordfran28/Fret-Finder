@@ -5,7 +5,10 @@
  "files": [
   "index.html",
   "dresser-guitar.mp3",
-  "dresser-tune.mp3"
+  "dresser-tune.mp3",
+  "eight.html",
+  "dresser-tune-8.mp3",
+  "dresser-guitar-8.mp3"
  ],
  "source": "https://claude.ai/artifact/NS5kbhBu7kztPPdTbPjk7d",
  "addedAt": "2026-11-01"
