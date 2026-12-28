@@ -337,38 +337,69 @@
   });
 })();
 
-/* Following the track (27 December 2026, his words: "the scroll down on follow should leave a few of the diagrams below
-   visible, it only scrolls down at the last second"). The pages scroll a bar into view only once it is off the screen.
-   Here the bar being played is kept in the upper part of the screen instead: as soon as it would pass the middle, the
-   page moves it up under the player bar, so the bars that come next are already in view. Only while a track plays and
-   "Follow along" is ticked. */
+/* Following the track (27 December 2026, his words: "whats playing now should be at the top, you should have several
+   diagrams below to know what's coming up"). While a track plays with "Follow along" ticked:
+   - every bar shrinks to its number, its words and its diagrams (the tab, the notes and the arrows come back the moment
+     the track is paused or Follow is unticked), so on a phone three or four bars fit on the screen instead of one;
+   - the bar being played always stands at the top, right under the player bar, and moves up at every new bar.
+   The page's own scrolling (only once a bar is off the screen) is overruled. */
 (function () {
   "use strict";
   var reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  var NOW = ".fbar.now,.ptb.now,.bar.now", on = false, root = document.documentElement;
+  var css = document.createElement("style");
+  css.textContent =
+    "html.ff-follow .fbar .tabwrap,html.ff-follow .fbar .fn,html.ff-follow .fbar .fmove,html.ff-follow .fbar .ftime," +
+    "html.ff-follow .fbar .ffg,html.ff-follow .fbar [class^=ffg-],html.ff-follow .fbar .step .sub,html.ff-follow .fbar .cue:placeholder-shown," +
+    "html.ff-follow .bar-ctl .jumps{display:none!important}" +
+    "html.ff-follow .bar-ctl{padding-block:5px}" +
+    "html.ff-follow .fbar{display:flex;flex-wrap:wrap;align-items:center;gap:3px 10px;padding:5px 8px 6px}" +
+    "html.ff-follow .fbar .vline{flex:1 1 0;min-width:120px}" +
+    "html.ff-follow .fbar .path{flex:1 0 100%}" +
+    "html.ff-follow .fbar .step{padding:2px 3px 3px}" +
+    "html.ff-follow .fbar .step .tag:empty{display:none}" +
+    "html.ff-follow .fbars{gap:5px}";
+  document.head.appendChild(css);
+  function playing() {
+    var p = false; document.querySelectorAll("audio").forEach(function (a) { if (!a.paused && !a.ended) p = true; }); return p;
+  }
+  function wanted() { var f = document.querySelector(".follow input,.pt-follow input,input#follow"); return playing() && (!f || f.checked); }
   function under() {
     var h = 0;
-    document.querySelectorAll(".bar-ctl,.st-ctl").forEach(function (e) {
-      var r = e.getBoundingClientRect();
-      if (r.height && r.top <= 4 && r.bottom > 0 && r.bottom < window.innerHeight / 2) h = Math.max(h, r.bottom);
+    document.querySelectorAll(".bar-ctl,.st-ctl,.player,.pt-player").forEach(function (e) {
+      var r = e.getBoundingClientRect(), st = getComputedStyle(e).position;
+      if ((st === "sticky" || st === "fixed") && r.height && r.top <= 6 && r.bottom > 0 && r.bottom < window.innerHeight / 2) h = Math.max(h, r.bottom);
     });
-    return h + 8;
+    /* a control bar not yet stuck will be, once the page has moved */
+    if (!h) document.querySelectorAll(".bar-ctl").forEach(function (e) { h = Math.max(h, e.offsetHeight); });
+    return h + 6;
   }
-  function place(el) {
-    var f = document.querySelector(".follow input"); if (f && !f.checked) return;
-    var playing = false; document.querySelectorAll("audio").forEach(function (a) { if (!a.paused && !a.ended) playing = true; });
-    if (!playing) return;
+  function place(el, jump) {
+    if (!el || !on) return;
     var r = el.getBoundingClientRect(); if (!r.height) return;
-    var top = under(), room = window.innerHeight - top;
-    if (r.top >= top - 2 && r.bottom <= top + room * 0.55) return;
-    var y = window.scrollY + r.top - top - Math.max(0, Math.min((room - r.height) / 3, room * 0.02));
-    if (Math.abs(y - window.scrollY) < 6) return;
-    window.scrollTo({ top: y, behavior: reduce ? "auto" : "smooth" });
+    var y = window.scrollY + r.top - under();
+    if (Math.abs(y - window.scrollY) < 3) return;
+    window.scrollTo({ top: y, behavior: reduce || jump ? "auto" : "smooth" });
   }
+  /* turning the short view on or off keeps the bar being played where the eye is */
+  function set() {
+    var w = wanted(); if (w === on) return;
+    var el = document.querySelector(NOW), t = el ? el.getBoundingClientRect().top : 0;
+    on = w; root.classList.toggle("ff-follow", on);
+    if (!el) return;
+    if (on) place(el, true); else window.scrollBy(0, el.getBoundingClientRect().top - t);
+  }
+  var wait = 0;
+  function later() { clearTimeout(wait); wait = setTimeout(set, 60); }
   function start() {
+    ["play", "playing", "pause", "ended"].forEach(function (n) { document.addEventListener(n, later, true); });
+    document.addEventListener("change", later);
+    /* scrolling by hand unticks Follow without a change event */
+    ["wheel", "touchmove"].forEach(function (n) { window.addEventListener(n, later, { passive: true }); });
     new MutationObserver(function (ms) {
       for (var i = 0; i < ms.length; i++) {
         var t = ms[i].target;
-        if (t.classList && t.classList.contains("fbar") && t.classList.contains("now")) { place(t); return; }
+        if (t.matches && t.matches(NOW)) { set(); place(t); return; }
       }
     }).observe(document.body, { attributes: true, attributeFilter: ["class"], subtree: true });
   }

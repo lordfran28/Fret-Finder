@@ -445,9 +445,8 @@
       var row = chunkOf(i), moved = row !== lastRow; lastRow = row;
       if (scroll && (moved || !playing)) {
         var el = frEls[row]; if (el) { var r = el.getBoundingClientRect(), top = wrap.querySelector(".st-ctl").getBoundingClientRect().bottom + 8;
-          /* the row being played is kept in the upper part of the screen, so the rows that come next are already in view */
-          var room = window.innerHeight - top;
-          if (r.top < top || r.bottom > top + room * 0.6) window.scrollTo({ top: window.scrollY + r.top - top - Math.max(0, Math.min((room - r.height) / 3, room * 0.1)), behavior: reduce ? "auto" : "smooth" }); }
+          /* the row being played always stands at the top, so the rows that come next are in view */
+          if (Math.abs(r.top - top) > 4) window.scrollTo({ top: window.scrollY + r.top - top, behavior: reduce ? "auto" : "smooth" }); }
       }
     }
     function go(i, sound, scroll) {
