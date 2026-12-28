@@ -5,7 +5,10 @@
  "files": [
   "index.html",
   "moon-guitar.mp3",
-  "moon-tune.mp3"
+  "moon-tune.mp3",
+  "eight.html",
+  "moon-tune-8.mp3",
+  "moon-guitar-8.mp3"
  ],
  "source": "https://claude.ai/artifact/J8N2VkMo7G2114m5m3AzCk",
  "addedAt": "2026-11-01"
