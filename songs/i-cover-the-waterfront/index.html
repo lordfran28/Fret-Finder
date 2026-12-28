@@ -837,7 +837,7 @@ const SRC = {"backcycle": {"name": "JazzGuitar.be: Jazz Guitar Chord Turnarounds
   document.getElementById('title').textContent = S.title;
   document.getElementById('meta').innerHTML = `<span>Key <b>${esc(S.key)}</b></span><span>Time <b>${S.meter}/4${S.meter === 3 ? ' waltz' : ''}</b></span><span>About <b>${S.bpm}</b> bpm</span><span>Grips checked note by note</span>`;
   document.getElementById('lede').textContent = "A simple ballad arrangement in Sinatra’s key, E major, on his own timing: the free intro and first verse in slow rolls, the rest in a ballad pattern. The song’s own changes on shell and barre grips, with a little of I Wonder: the C♯7 → F♯7 chain into each verse, C7 before home, F♯7♭13 under his high D, and the I Wonder tag (C major 7, F major 7, home) under his last held E.";
-  document.getElementById('notes').innerHTML = [S.tuning_note, S.lyrics_note].map(t => `<p>${esc(t)}</p>`).join('');
+  document.getElementById('notes').innerHTML = [S.tuning_note, S.lyrics_note].filter(Boolean).map(t => `<p>${esc(t)}</p>`).join('');
 
   /* ---------- song map ---------- */
   const fmtT = t => `${Math.floor(t / 60)}:${String(Math.floor(t % 60)).padStart(2, '0')}`;

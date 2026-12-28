@@ -860,7 +860,7 @@ const SRC = {"jgl-dim": {"name": "JazzGuitar.be: Diminished Chords", "url": "htt
   document.getElementById('title').textContent = S.title;
   document.getElementById('meta').innerHTML = `<span>Key <b>${esc(S.key)}</b></span><span>Time <b>${S.meter}/4${S.meter === 3 ? ' waltz' : ''}</b></span><span>About <b>${S.bpm}</b> bpm</span><span>Grips checked note by note</span>`;
   document.getElementById('lede').textContent = "A Russian romance kept classical: the recording’s chords in a p-i-m-a-m-i arpeggio, suspensions, runs only where you breathe, and the mandolin tune in tremolo at the 5th–10th fret. The colours come in a few places only: the bass sinking a half step at a time under “безнадежно” and under “так нежно”, one A♭7 under “другим” that falls into G, a two-voice interlude, and the same A♭ chord once more before the last G.";
-  document.getElementById('notes').innerHTML = [S.tuning_note, S.lyrics_note].map(t => `<p>${esc(t)}</p>`).join('');
+  document.getElementById('notes').innerHTML = [S.tuning_note, S.lyrics_note].filter(Boolean).map(t => `<p>${esc(t)}</p>`).join('');
 
   /* ---------- song map ---------- */
   const fmtT = t => `${Math.floor(t / 60)}:${String(Math.floor(t % 60)).padStart(2, '0')}`;

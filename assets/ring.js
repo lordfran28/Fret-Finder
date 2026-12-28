@@ -405,3 +405,13 @@
   }
   if (document.body) start(); else document.addEventListener("DOMContentLoaded", start);
 })();
+
+/* Older pages, and locked copies that can't be opened here, print "undefined" where a song has no note about its tuning
+   (28 December 2026). It is taken out as the page opens. */
+(function () {
+  "use strict";
+  function clean() { document.querySelectorAll("#notes p").forEach(function (e) { if (e.textContent.trim() === "undefined") e.remove(); });
+    /* a lone bass note named E sharp had no name for its place in the chord: it is the root */
+    document.querySelectorAll("svg text.deg").forEach(function (e) { if (e.textContent === "undefined") e.textContent = "R"; }); }
+  clean(); document.addEventListener("DOMContentLoaded", clean); window.addEventListener("load", clean);
+})();

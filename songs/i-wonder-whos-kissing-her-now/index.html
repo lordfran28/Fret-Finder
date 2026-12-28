@@ -988,7 +988,7 @@ const SRC = {"dummies": {"name": "Dummies: How to Use Diminished 7ths as Passing
   document.getElementById('title').textContent = S.title;
   document.getElementById('meta').innerHTML = `<span>Key <b>${esc(S.key)}</b></span><span>Time <b>${S.meter}/4${S.meter === 3 ? ' waltz' : ''}</b></span><span>About <b>${S.bpm}</b> bpm</span><span>Grips checked note by note</span>`;
   document.getElementById('lede').textContent = "A 1909 song with a jazz musician’s chords: I, V, then a chain of dominants (G7, C7, F7, B♭7) walking back home, and a tag that slides B, E, E♭. Every change below has several roads in, worked out for the guitar rather than copied from the piano: shells, diminished shapes three frets apart, bass walks, sixths, octaves and runs that climb the neck. Pick one per change and sing over it.";
-  document.getElementById('notes').innerHTML = [S.tuning_note, S.lyrics_note].map(t => `<p>${esc(t)}</p>`).join('');
+  document.getElementById('notes').innerHTML = [S.tuning_note, S.lyrics_note].filter(Boolean).map(t => `<p>${esc(t)}</p>`).join('');
 
   /* ---------- song map ---------- */
   const fmtT = t => `${Math.floor(t / 60)}:${String(Math.floor(t % 60)).padStart(2, '0')}`;

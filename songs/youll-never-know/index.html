@@ -894,7 +894,7 @@ const SRC = {"record": {"name": "Dick Haymes, You’ll Never Know (1943), your r
   document.getElementById('title').textContent = S.title;
   document.getElementById('meta').innerHTML = (S.meta || [['Key', S.key], ['Time', S.meter + '/4'], ['About', S.bpm + ' bpm']]).map(([k, v]) => `<span>${esc(k)} <b>${esc(v)}</b></span>`).join('') + '<span>Grips checked note by note</span>';
   document.getElementById('lede').textContent = S.lede;
-  document.getElementById('notes').innerHTML = [S.tuning_note, S.lyrics_note].map(t => `<p>${esc(t)}</p>`).join('');
+  document.getElementById('notes').innerHTML = [S.tuning_note, S.lyrics_note].filter(Boolean).map(t => `<p>${esc(t)}</p>`).join('');
 
   /* ---------- song map ---------- */
   const fmtT = t => `${Math.floor(t / 60)}:${String(Math.floor(t % 60)).padStart(2, '0')}`;
