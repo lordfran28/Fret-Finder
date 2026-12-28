@@ -1,0 +1,23 @@
+{
+ "title": "Heart and Soul",
+ "kind": "arrangement",
+ "instrument": "guitar",
+ "files": [
+  "index.html",
+  "heart-guitar-open.mp3",
+  "real.html",
+  "real.html.locked",
+  "heart-voice-open.mp3.locked",
+  "heart-guitar-real.mp3.locked",
+  "heart-voice-real.mp3.locked",
+  "eight.html",
+  "heart-guitar-open-8.mp3",
+  "heart-voice-open-8.mp3.locked",
+  "real8.html",
+  "real8.html.locked",
+  "heart-guitar-real-8.mp3.locked",
+  "heart-voice-real-8.mp3.locked"
+ ],
+ "source": "Dean Martin’s recording sent by the owner (D major), taken down from the record in its own key, in conversation, 27 December 2026",
+ "addedAt": "2026-12-28T02:06:07Z"
+}

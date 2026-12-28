@@ -1,6 +1,6 @@
 {
  "app": "Fret Finder",
- "generatedAt": "2026-12-28T01:59:44Z",
+ "generatedAt": "2026-12-28T02:06:07Z",
  "songs": [
   {
    "id": "i-wonder-whos-kissing-her-now",
@@ -964,6 +964,15 @@
    "kind": "arrangement",
    "instrument": "guitar",
    "addedAt": "2026-12-28T01:59:44Z"
+  },
+  {
+   "id": "heart-and-soul",
+   "file": "songs/heart-and-soul/",
+   "page": "songs/heart-and-soul/",
+   "title": "Heart and Soul",
+   "kind": "arrangement",
+   "instrument": "guitar",
+   "addedAt": "2026-12-28T02:06:07Z"
   }
  ]
 }
