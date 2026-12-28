@@ -5,7 +5,9 @@
  "files": [
   "index.html",
   "ibt-guitar.mp3",
-  "ibt-voice.mp3.locked"
+  "ibt-voice.mp3.locked",
+  "eight.html",
+  "ibt-guitar-8.mp3"
  ],
  "addedAt": "2026-11-19T00:30:29Z"
 }
