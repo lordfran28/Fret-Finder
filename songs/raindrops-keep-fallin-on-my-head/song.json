@@ -1,0 +1,23 @@
+{
+ "title": "Raindrops Keep Fallin’ on My Head",
+ "kind": "arrangement",
+ "instrument": "guitar",
+ "files": [
+  "index.html",
+  "rain-guitar-open.mp3",
+  "real.html",
+  "real.html.locked",
+  "rain-voice-open.mp3.locked",
+  "rain-guitar-real.mp3.locked",
+  "rain-voice-real.mp3.locked",
+  "eight.html",
+  "rain-guitar-open-8.mp3",
+  "rain-voice-open-8.mp3.locked",
+  "real8.html",
+  "real8.html.locked",
+  "rain-guitar-real-8.mp3.locked",
+  "rain-voice-real-8.mp3.locked"
+ ],
+ "source": "Dean Martin’s 1970 recording sent by the owner (D flat major), taken down from the record in its own key in conversation, 27 December 2026",
+ "addedAt": "2026-12-28T01:55:33Z"
+}
