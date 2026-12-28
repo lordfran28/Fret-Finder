@@ -100,6 +100,12 @@ How an arrangement is made, step by step, and the checks it must pass before it 
 - Moving around the neck is good when it serves the music. Don't jump positions, add runs, or double notes just for their own sake.
 - Put tremolo between the 5th and 10th frets.
 
+**Few chords, held long** (his first rule, 27 December 2026, after Когда весна придёт went up with 168 diagrams and Старый клён with 213: "it's a simple song, how can it have 100+ chords… never do that again… you complicate songs for no reason", "makes it sound incredibly blocky"). It outranks every rule below.
+- The song's own chords, as a songbook has them: about 5 to 8 in a simple song, 8 to 12 in a standard. No chord of its own for a passing bass note or for a 7th or 6th that comes and goes.
+- One grip a bar or for two bars, held 2 seconds or more on average (2.5 to 3.5 is what plays well); two in a bar only at a real turn. The same chord is the same grip every time.
+- The movement is inside the held grip: ringing strings, a flowing broken chord, one finger, the thumb. Never a row of blocks.
+- `python3 tools/density.py PAGE` before a page goes up: at most one diagram a bar, about 70 in all (aim for 30 to 50), 2 seconds a change. A page that misses is not published.
+
 **Arranging**
 - Never stuffed. Add a scale, an octave, counterpoint or an extra chord only where it's truly beautiful.
 - The record's orchestration (keyboards, synths, strings, horns) goes into the guitar for the whole song, under the singing too, not only where the voice rests: inner lines, octaves, counterpoint, tremolo, harmonics, the record's chord colours. Still never stuffed, and always playable while singing.
