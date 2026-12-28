@@ -5,7 +5,9 @@
  "files": [
   "index.html",
   "nmp-guitar.mp3",
-  "nmp-voice.mp3.locked"
+  "nmp-voice.mp3.locked",
+  "eight.html",
+  "nmp-guitar-8.mp3"
  ],
  "source": "https://claude.ai/artifact/CV3UTWqvY2TFkiqdmifch3",
  "addedAt": "2026-11-02T07:33:01Z"
