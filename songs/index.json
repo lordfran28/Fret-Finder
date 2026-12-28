@@ -1,6 +1,6 @@
 {
  "app": "Fret Finder",
- "generatedAt": "2026-12-28T03:56:14Z",
+ "generatedAt": "2026-12-28T04:08:26Z",
  "songs": [
   {
    "id": "i-wonder-whos-kissing-her-now",
@@ -1009,6 +1009,15 @@
    "kind": "arrangement",
    "instrument": "guitar",
    "addedAt": "2026-12-28T03:56:14Z"
+  },
+  {
+   "id": "you-still-believe-in-me",
+   "file": "songs/you-still-believe-in-me/",
+   "page": "songs/you-still-believe-in-me/",
+   "title": "You Still Believe in Me",
+   "kind": "arrangement",
+   "instrument": "guitar",
+   "addedAt": "2026-12-28T04:08:26Z"
   }
  ]
 }
