@@ -1,6 +1,6 @@
 {
  "app": "Fret Finder",
- "generatedAt": "2026-12-27T21:32:52Z",
+ "generatedAt": "2026-12-28T01:51:38Z",
  "songs": [
   {
    "id": "i-wonder-whos-kissing-her-now",
@@ -928,6 +928,15 @@
    "kind": "arrangement",
    "instrument": "guitar",
    "addedAt": "2026-12-27T21:32:52Z"
+  },
+  {
+   "id": "ulybnis",
+   "file": "songs/ulybnis/",
+   "page": "songs/ulybnis/",
+   "title": "Улыбнись",
+   "kind": "arrangement",
+   "instrument": "guitar",
+   "addedAt": "2026-12-28T01:51:38Z"
   }
  ]
 }
