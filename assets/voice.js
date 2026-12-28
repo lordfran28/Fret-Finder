@@ -187,3 +187,31 @@
   }
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", start); else start();
 })();
+
+/* The two-voice lines in the compendium (27 December 2026): on some pages the diagrams under "Two voices" had their
+   dots on the wrong strings (the string numbers were stored counted from the other side), while the tab and the note
+   names were right. The pages keep their data to themselves and some are locked, so it is put right here, as the page
+   reads it: the way of counting whose dots give the notes named under them is the one that is used. */
+(function () {
+  "use strict";
+  var parse = JSON.parse, P = { C: 0, D: 2, E: 4, F: 5, G: 7, A: 9, B: 11 }, A = { "\u266f": 1, "#": 1, "\u266d": -1, b: -1, "\ud834\udd2b": -2, x: 2 };
+  function pc(n) { var m = /^([A-G])(.*)$/.exec(n || ""); if (!m) return -1; var v = P[m[1]]; Array.from(m[2]).forEach(function (c) { v += A[c] || 0; }); return (v + 24) % 12; }
+  function fix(d) {
+    var steps = []; d.lines.forEach(function (l) { (l && l.steps || []).forEach(function (x) { if (x && x.sf && x.n && x.sf.length === x.n.length) steps.push(x); }); });
+    if (!steps.length) return;
+    var cur = document.currentScript, own = window.FF_TUNING, T = [40, 45, 50, 55, 59, 64];
+    if (own && own.length === 8 && cur && cur.textContent.indexOf("Array(NSTR).fill(-1), {dots: x.sf") >= 0) T = own;
+    var n = T.length, ways = [function (s) { return s; }, function (s) { return 6 - s; }], best = 0, top = -1;
+    if (n === 8) ways.push(function (s) { return s + 2; }, function (s) { return 8 - s; });
+    ways.forEach(function (w, i) {
+      var c = 0; steps.forEach(function (x) { x.sf.forEach(function (p, j) { var k = w(p[0]); if (k >= 0 && k < n && (T[k] + p[1]) % 12 === pc(x.n[j])) c++; }); });
+      if (c > top) { top = c; best = i; }
+    });
+    if (best) steps.forEach(function (x) { x.sf = x.sf.map(function (p) { return [ways[best](p[0])].concat(p.slice(1)); }); });
+  }
+  JSON.parse = function () {
+    var d = parse.apply(JSON, arguments);
+    try { if (d && Array.isArray(d.lines) && d.opts) { JSON.parse = parse; fix(d); } } catch (e) { /* the page's own data stands */ }
+    return d;
+  };
+})();

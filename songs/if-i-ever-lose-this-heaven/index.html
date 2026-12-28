@@ -786,7 +786,7 @@ $('src-body').innerHTML = `<ul>${D.sources.map(s => `<li><a href="${esc(s[1])}" 
 /* ---------- follow along ---------- */
 let curBar = null, curNt = [];
 const nowEl = $('now');
-let follow = store.get('follow') === '1';
+let follow = store.get('follow') !== '0';
 $('follow').checked = follow;
 $('follow').addEventListener('change', e => { follow = e.target.checked; store.set('follow', follow ? '1' : '0'); });
 audio.addEventListener('timeupdate', () => {
