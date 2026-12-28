@@ -1,6 +1,6 @@
 {
  "app": "Fret Finder",
- "generatedAt": "2026-12-28T01:51:38Z",
+ "generatedAt": "2026-12-28T01:54:38Z",
  "songs": [
   {
    "id": "i-wonder-whos-kissing-her-now",
@@ -937,6 +937,15 @@
    "kind": "arrangement",
    "instrument": "guitar",
    "addedAt": "2026-12-28T01:51:38Z"
+  },
+  {
+   "id": "youre-nobody-till-somebody-loves-you",
+   "file": "songs/youre-nobody-till-somebody-loves-you/",
+   "page": "songs/youre-nobody-till-somebody-loves-you/",
+   "title": "You’re Nobody Till Somebody Loves You",
+   "kind": "arrangement",
+   "instrument": "guitar",
+   "addedAt": "2026-12-28T01:54:38Z"
   }
  ]
 }
