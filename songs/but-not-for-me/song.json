@@ -5,7 +5,9 @@
  "files": [
   "index.html",
   "bnfm-guitar.mp3",
-  "bnfm-voice.mp3.locked"
+  "bnfm-voice.mp3.locked",
+  "eight.html",
+  "bnfm-guitar-8.mp3"
  ],
  "source": "https://claude.ai/artifact/PkC1dd2ULKm5bDaP5uN2b2",
  "addedAt": "2026-11-02T07:33:02Z"
