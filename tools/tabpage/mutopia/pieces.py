@@ -262,7 +262,7 @@ PIECES = {
              ('The off-beats', 'They are lighter than the notes on the beat.')],
         relates=['<strong>The repeats.</strong> The edition repeats each half. Here they are written out: play straight down the page.']),
     'sor-op29-no13': dict(
-        ly='SorF/O29/o29-13/o29-13.ly', bpm=40, cuts_ok=2, tempo_word='Andante lento',
+        ly='SorF/O29/o29-13/o29-13.ly', bpm=40, credit='typeset by Steve Shorter from a library copy of the old print', cuts_ok=2, tempo_word='Andante lento',
         title='Sor – Study in B♭, Op. 29 No. 13', h1='Study in B♭, Op. 29 No. 13', eyebrow='12 Études, Op. 29',
         lede='A slow study in B flat, nearly all of it held with barres: the tune on top, the bass below, and a soft pulse of notes between. Segovia put it next to last in his twenty.',
         how=[('The barre', 'Most bars are one closed shape. Lay the first finger down, then the rest, and leave them until the harmony moves.'),
@@ -274,7 +274,7 @@ PIECES = {
         how=[('The step', 'Three beats, the first with the weight. The upbeat chords lead into it.'),
              ('The chords', 'Three voices move together. Look for the finger that can stay down from one chord to the next.')]),
     'giuliani-op50-no13': dict(
-        ly='GiulianiM/O50/giuliani-op50n13/giuliani-op50n13.ly', bpm=92, tempo_word='Andante',
+        ly='GiulianiM/O50/giuliani-op50n13/giuliani-op50n13.ly', bpm=92, credit='typeset by Stephen Rhen from a print in the Music Library of Sweden', tempo_word='Andante',
         title='Giuliani – Study in A minor, Op. 50 No. 13', h1='Study in A minor, Op. 50 No. 13', eyebrow='Le Papillon, Op. 50',
         lede='Eleven bars from Giuliani’s Papillon: one broken-chord figure all the way, dark and even, with the bass turning over at the end of each bar.',
         how=[('The pattern', 'The third string comes back between all the others. Keep it soft.'),
