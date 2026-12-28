@@ -7,7 +7,12 @@
   "oci-all.mp3",
   "oci-guitar.mp3",
   "oci-tpt.mp3",
-  "oci-voice.mp3"
+  "oci-voice.mp3",
+  "eight.html",
+  "oci-all-8.mp3",
+  "oci-tpt-8.mp3",
+  "oci-voice-8.mp3",
+  "oci-guitar-8.mp3"
  ],
  "source": "https://claude.ai/artifact/Dtod3AhL34hbdMYfsuDcQG",
  "addedAt": "2026-11-01"
