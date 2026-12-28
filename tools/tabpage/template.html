@@ -173,8 +173,9 @@ function spacing(d){ return NARROW ? 13 + 13*Math.sqrt(Math.min(d, 4)) : 17 + 15
 var barGeom = [];
 function measure(){
   barGeom = [];
+  var lastShape = -999;                              // carried over the bar line, so two diagrams never touch there
   for (var b = 0; b < BARS.length - 1; b++){
-    var xs = [], x = 10, lastShape = -999;
+    var xs = [], x = 10;
     var ks = [];
     for (var k = 0; k < ONS.length; k++) if (ONS[k].bar === b) ks.push(k);
     ks.forEach(function(k){
@@ -182,6 +183,7 @@ function measure(){
       xs.push(x); x += spacing(ONS[k].ioi);
     });
     barGeom.push({b: b, ks: ks, xs: xs, w: Math.max(44, x + 4), firstShape: ks.length && shapeAt[ks[0]] != null});
+    lastShape -= Math.max(44, x + 4);
   }
 }
 var nodes = {fr: [], col: [], dg: []};

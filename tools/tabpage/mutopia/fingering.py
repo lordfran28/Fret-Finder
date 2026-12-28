@@ -24,7 +24,7 @@ def cands(n, tuning):
     for s in range(6, 0, -1):
         f = n['m'] - tuning[6 - s]
         if not 0 <= f <= MAXF: continue
-        if f > 12 and s > 3 and n.get('string') != s: continue                    # nothing above the 12th fret on the wound strings
+        if f > 12 and (s > 4 or (s == 4 and n.get('string') != 4)): continue                    # nothing above the 12th fret on the wound strings
         if (n.get('string_pick') or n.get('string')) and (n.get('string_pick') or n['string']) != s: continue
         if n.get('fing') == 0 and f != 0: continue
         out.append((s, f))
