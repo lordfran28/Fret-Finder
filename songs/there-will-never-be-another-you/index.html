@@ -560,7 +560,7 @@ if (C.replaced && C.replaced.length){ const s = section('cp-replaced', 'Replaced
   }); }
 /* ---- rewrites ---- */
 { const s = section('cp-progs', 'Whole-part rewrites', C.progs_p);
-  groupBy(C.progs, 'sec').forEach(([sec, ps]) => part(s, sec, `${span(ps[0].bars)} · ${ps.length} rewrites`, body => ps.forEach(p => {
+  groupBy(C.progs, 'sec').forEach(([sec, ps]) => part(s, sec, `${ps[0].bars && ps[0].bars.length ? span(ps[0].bars) + ' · ' : ''}${ps.length} ${ps.length === 1 ? 'rewrite' : 'rewrites'}`, body => ps.forEach(p => {
     const d = item(body, {kind:'REWRITE', where: span(p.bars), title: p.title, how: p.idea});
     const st = document.createElement('div'); st.className = 'cp-strip'; chordsRow(p.chords, st); d.appendChild(st);
     if (p.rubs && p.rubs.length) d.insertAdjacentHTML('beforeend', `<p class="cp-rubs">Rubs with your notes here: ${esc(p.rubs.join('; '))}. Play those chords where you rest, or keep the arrangement’s chord there.</p>`);
