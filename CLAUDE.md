@@ -100,11 +100,11 @@ How an arrangement is made, step by step, and the checks it must pass before it 
 - Moving around the neck is good when it serves the music. Don't jump positions, add runs, or double notes just for their own sake.
 - Put tremolo between the 5th and 10th frets.
 
-**Few chords, held long** (his first rule, 27 December 2026, after Когда весна придёт went up with 168 diagrams and Старый клён with 213: "it's a simple song, how can it have 100+ chords… never do that again… you complicate songs for no reason", "makes it sound incredibly blocky"). It outranks every rule below.
-- The song's own chords, as a songbook has them: about 5 to 8 in a simple song, 8 to 12 in a standard. No chord of its own for a passing bass note or for a 7th or 6th that comes and goes.
-- One grip a bar or for two bars, held 2 seconds or more on average (2.5 to 3.5 is what plays well); two in a bar only at a real turn. The same chord is the same grip every time.
-- The movement is inside the held grip: ringing strings, a flowing broken chord, one finger, the thumb. Never a row of blocks.
-- `python3 tools/density.py PAGE` before a page goes up: at most one diagram a bar, about 70 in all (aim for 30 to 50), 2 seconds a change. A page that misses is not published.
+**As many chords as the song needs, and none it doesn't** (his first rule, 27 December 2026, after Когда весна придёт went up with 168 diagrams and Старый клён with 213). His words: "it's a simple song, how can it have 100+ chords… you complicate songs for no reason"; and then: "if it's needed, if it makes sense, it's fine. You can add a lot of diagrams… you're not supposed to now make all songs have 9 chords. I don't like that either. It's supposed to be dependent on if it fits." It outranks every rule below.
+- There is no number for every song. Decide first what the song is. A strum-along song keeps its few chords, held long, with a little of our own where it is truly beautiful. A song whose harmony moves (a standard, Bacharach, an aria) gets all its changes, richly.
+- The test for each grip: take it away and hold the one before. If nothing a listener would miss is lost, it was clutter. The same chord with another bass note, or a 7th that comes and goes, is a finger, not a new diagram.
+- It must flow: ringing strings, broken chords, breathing with the voice. Never a row of blocks.
+- `python3 tools/density.py PAGE` before a page goes up is a question, not a limit: a strum-along song under 2 seconds a change, or any song under about 1.3, has its grips gone through one by one first.
 
 **Arranging**
 - Never stuffed. Add a scale, an octave, counterpoint or an extra chord only where it's truly beautiful.

@@ -1,1 +1,13 @@
-<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="ff-locked-file" content="real.html.locked"><meta name="ff-also" content="songtab.js"><title>God Only Knows · Guitar</title><style>body{margin:0;background:#F1F2F4}@media (prefers-color-scheme:dark){body{background:#15171B}}</style><script src="../../assets/locked-page.js"></script></head><body></body></html>
+<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="ff-locked-file" content="real.html.locked"><meta name="ff-also" content="songtab.js"><meta name="ff-also" content="eight.js"><title>God Only Knows · Guitar · 8 strings</title><style>body{margin:0;background:#F1F2F4}@media (prefers-color-scheme:dark){body{background:#15171B}}</style><script>
+/* This copy is the eight-string page. With "8 strings" unticked, go to the six-string page; otherwise give the copy
+   its way back to six strings (<meta name="ff-six">), which it was locked without. */
+(function () {
+  var on = false; try { on = localStorage.getItem("ff.eight") === "1"; } catch (e) { /* storage unavailable */ }
+  if (!on) { document.querySelector('meta[name="ff-locked-file"]').remove(); location.replace("./" + location.hash); return; }
+  document.write = function (h) {
+    delete document.write;
+    if (!/name=["']?ff-six/.test(h)) h = h.replace(/<head[^>]*>/i, function (m) { return m + '<meta name="ff-six" content="./">'; });
+    document.write(h);
+  };
+})();
+</script><script src="../../assets/locked-page.js"></script></head><body></body></html>

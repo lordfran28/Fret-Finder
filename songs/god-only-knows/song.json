@@ -4,8 +4,10 @@
  "instrument": "guitar",
  "files": [
   "index.html",
-  "gok-guitar-8.mp3",
+  "gok-guitar.mp3",
   "gok-voice-8.mp3.locked",
+  "eight.html",
+  "gok-guitar-8.mp3",
   "real.html",
   "real.html.locked",
   "gok-real-guitar-8.mp3.locked",

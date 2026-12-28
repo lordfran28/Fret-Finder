@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""density.py PAGE...  : how many diagrams a page makes him read. The gate every page must pass (27 Dec 2026)."""
+"""density.py PAGE...  : how many diagrams a page makes him read. A question, not a limit: see the first rule in CLAUDE.md."""
 import json,sys,re
 def stats(p):
     h=open(p).read(); i=h.index('const DATA = ')+13; d,_=json.JSONDecoder().raw_decode(h[i:]); T=max(d['tracks'],key=lambda t:len(t['bars']))
