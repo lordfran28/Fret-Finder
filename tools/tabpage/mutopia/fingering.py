@@ -24,7 +24,7 @@ def cands(n, tuning):
     for s in range(6, 0, -1):
         f = n['m'] - tuning[6 - s]
         if not 0 <= f <= MAXF: continue
-        if f > 12 and s > 3: continue                    # nothing above the 12th fret on the wound strings
+        if f > 12 and s > 3 and n.get('string') != s: continue                    # nothing above the 12th fret on the wound strings
         if (n.get('string_pick') or n.get('string')) and (n.get('string_pick') or n['string']) != s: continue
         if n.get('fing') == 0 and f != 0: continue
         out.append((s, f))
@@ -60,24 +60,24 @@ def solve(notes, tuning=STD, beam=160, start=1, slurs=False):
     for i in order:
         if groups and notes[groups[-1][0]]['q'] == notes[i]['q']: groups[-1].append(i)
         else: groups.append([i])
-    states = [(0.0, start, {}, (), None)]                 # cost, hand, placements, ringing, back-pointer unused
-    prevq = None
+    states = [(0.0, start, {}, (), None)]                 # cost, hand, placements, ringing, when a finger last came down
     for g in groups:
         t = notes[g[0]]['q']
-        gap = float(t - prevq) if prevq is not None else 4.0
-        prevq = t
         opts = [cands(notes[i], tuning) for i in g]
         combos = []
-        for combo in itertools.product(*opts):
-            ss = [c[0] for c in combo]
-            if len(set(ss)) < len(ss): continue
-            if any(combo[a][0] <= combo[a + 1][0] for a in range(len(g) - 1)): continue   # lower note, lower string
-            if hand.trouble(grip(combo)): continue
-            combos.append(combo)
+        for crossed in (False, True):                      # a lower note on a higher string only where nothing else can hold it
+            for combo in itertools.product(*opts):
+                ss = [c[0] for c in combo]
+                if len(set(ss)) < len(ss): continue
+                if not crossed and any(combo[a][0] <= combo[a + 1][0] for a in range(len(g) - 1)): continue
+                if hand.trouble(grip(combo)): continue
+                combos.append(combo)
+            if combos: break
         if not combos:
             raise ValueError('no grip for the notes at beat %s: %s' % (float(t), [notes[i]['m'] for i in g]))
         new = []
-        for cost, h, pl, ring, _ in states:
+        for cost, h, pl, ring, tf in states:
+            gap = float(t - tf) if tf is not None else 4.0      # while open strings sound, the hand is free to move
             still = [j for j in ring if notes[j]['q'] + notes[j]['d'] > t]
             for combo in combos:
                 c = cost
@@ -97,7 +97,8 @@ def solve(notes, tuning=STD, beam=160, start=1, slurs=False):
                 for (s, f), i in zip(combo, g):
                     n = notes[i]
                     base += 0.12 * f + (0.25 * (f - 7) if f > 7 else 0)
-                    if n.get('fing') and f == 0: base += 6.0          # a printed finger on what we play open
+                    if n.get('fing') and f == 0: base += 12.0          # a printed finger on what we play open
+                    if n.get('minf') and 0 < f < n['minf']: base += 3.0   # the position the edition sets for its own tablature
                     sf = n.get('slur_from')
                     if sf is not None:
                         k = next((j for j in reversed(list(pl.keys())[-16:]) if notes[j] is sf), None)
@@ -111,13 +112,13 @@ def solve(notes, tuning=STD, beam=160, start=1, slurs=False):
                 for i, cmb in zip(g, combo): pl2[i] = cmb
                 ring2 = tuple(keep) + tuple(g)
                 if ws is None:                                        # open strings only: the hand stays where it is
-                    new.append((base, h, pl2, ring2, None)); continue
+                    new.append((base, h, pl2, ring2, tf)); continue
                 for h2, stretch in ws:
                     c = base + abs(h2 - h) * (1.0 + 1.2 / max(gap, 0.25)) + 1.5 * stretch
                     for (s, f), i in zip(combo, g):
                         k = notes[i].get('fing')
                         if k and f > 0: c += 2.5 * abs((f - k + 1) - h2)
-                    new.append((c, h2, pl2, ring2, None))
+                    new.append((c, h2, pl2, ring2, t if any(f > 0 for s, f in combo) else tf))
         if not new:
             raise ValueError('no fingering at beat %s' % float(t))
         new.sort(key=lambda x: x[0])
@@ -131,6 +132,26 @@ def solve(notes, tuning=STD, beam=160, start=1, slurs=False):
     for i, (s, f) in best.items():
         notes[i]['s'], notes[i]['f'] = s, f
     return states[0][0]
+
+
+def lift(notes, tuning=STD):
+    """Where the edition writes a note to last while the hand has to be somewhere else, the player lets it go. The
+    held notes that make a grip no hand can hold are ended there (written length kept in wd); the notes struck are
+    never touched. Returns [(note, where it is let go)]."""
+    out = []
+    for q in sorted({n['q'] for n in notes}):
+        while True:
+            live = [n for n in notes if n['q'] <= q < n['q'] + n['d']]
+            last = {}
+            for n in sorted(live, key=lambda n: n['q']): last[n['s']] = n          # a string holds its latest note
+            live = list(last.values())
+            if not hand.trouble(grip([(n['s'], n['f']) for n in live])): break
+            held = sorted([n for n in live if n['q'] < q and n['f'] > 0], key=lambda n: n['q'])
+            if not held: break
+            one = [h for h in held if not hand.trouble(grip([(n['s'], n['f']) for n in live if n is not h]))]
+            h = (one or held)[0]
+            h['d'] = q - h['q']; out.append((h, q))
+    return out
 
 
 def review(notes, tuning=STD):

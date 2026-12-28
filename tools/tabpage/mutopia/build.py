@@ -77,7 +77,7 @@ def build(slug, outdir, work):
     rep = {'slug': slug, 'title': cfg['title'], 'mutopia': mid_id, 'license': lic, 'ly': cfg['ly'], 'problems': []}
     bad = rep['problems']
     w = os.path.join(work, slug)
-    rc, nscore, log = lydump.run(src, w)
+    rc, nscore, log = lydump.run(src, w, cfg.get('subs', ()))
     if rc != 0: bad.append('LilyPond stopped: ' + log[-300:])
     piece = lyread.load(w, cfg.get('score', 0))
     rep['layout_scores'] = piece['nscores']
@@ -85,17 +85,26 @@ def build(slug, outdir, work):
     ns = lyread.notes(piece, cfg.get('shift'))
     arts = sorted({a for _, a in piece['arts']})
     rep['articulations'] = arts
-    fuss = [a for a in arts if re.search(r'trill|prall|mordent|turn|gliss|harm|x:', a)]
+    fuss = [a for a in arts if re.search(r'trill|prall|mordent|turn|harm|x:', a)]
     if fuss and not cfg.get('ornaments_ok'): bad.append('ornaments the page would not play: ' + ', '.join(fuss))
     if any(n['harm'] for n in ns) and not cfg.get('ornaments_ok'): bad.append('harmonics')
     if any(n.get('tie_open') for n in ns): rep['open_ties'] = sum(1 for n in ns if n.get('tie_open'))
+    # a repeat written in one voice and not in the others pulls the voices apart when it is played out (LilyPond's own
+    # MIDI goes wrong with it): a voice that carries the piece must last as long as the piece
+    ends = {}
+    for n in piece['raw']: ends.setdefault(n['voice'], []).append(n['t'] + n['len'])
+    last_ = max(max(v) for v in ends.values())
+    rep['voice_ends'] = sorted(float(max(v) * 4) for v in ends.values())
+    if any(max(v) < last_ * F(7, 8) and len(v) > len(piece['raw']) / 5 for v in ends.values()): bad.append('the voices end apart: %s' % rep['voice_ends'])
     # LilyPond's MIDI of the same score
     mids = sorted(glob.glob(os.path.join(w, '*.mid*')))
     if not mids: bad.append('no MIDI from LilyPond')
     midi = mids[cfg.get('midi', 0)] if mids else None
     tempo_us = None
     msh = 0
+    if cfg.get('midi_late'): lyread.LATE[midi] = cfg['midi_late']
     if midi:
+        lyread.snap_to([n for n in ns if not n['grace']], midi)
         msh = lyread.midi_octave(ns, midi); rep['midi_octave'] = msh
         lost = lyread.graces_from_midi(ns, midi, msh)
         if lost: bad.append('%d grace notes not found in the MIDI' % len(lost))
@@ -103,6 +112,8 @@ def build(slug, outdir, work):
         rep['midi_notes'] = len(lyread.midi_notes(midi)[0])
         if diff: bad.append('%d notes differ from LilyPond\'s MIDI, first %s' % (len(diff), diff[:4]))
         if lens: bad.append('%d lengths differ from LilyPond\'s MIDI, first %s' % (len(lens), lens[:4]))
+    rep['graces'] = sum(1 for n in ns if n['grace'])
+    rep['grace_runs'] = lyread.settle_graces(ns)
     score_end = max(st['t'] for st in piece['steps']) * 4
     segs = None
     tuning = fingering.DROP_D if cfg.get('tuning') == 'dropD' else fingering.STD
@@ -110,14 +121,20 @@ def build(slug, outdir, work):
     if lo < tuning[0]: bad.append('goes below the lowest string (%d)' % lo)
     end = max(n['q'] + n['d'] for n in ns)
     bars = [b for b in lyread.bars(piece, end) if b[0] < end]
+    if cfg.get('close_gaps'):
+        bars, rep['gaps_closed'] = lyread.close_gaps(ns, bars)
+        end = max(n['q'] + n['d'] for n in ns)
     q0 = min(bars[0][0], min(n['q'] for n in ns))
     # slurs: consecutive notes of a voice under one slur
     spans = {}
     for (voice, t, g), d in piece['slurs']:
         spans.setdefault(voice, []).append(((t + g) * 4, d))
     index = {(n['q'], n['m']): n for n in ns}
+    keyed = {}
+    for n in ns:
+        for k in [n['key']] + n.get('also_keys', []): keyed[((k[1] + k[2]) * 4, n['m'])] = n      # by its written moment, graces included
     def placed(q, m):
-        return [index[(q, m)]] if (q, m) in index else []
+        return [keyed[(q, m)]] if (q, m) in keyed else []
     slur_pairs = []
     for voice, ev in spans.items():
         ev.sort(key=lambda e: (e[0], -e[1]))             # a stop before a start at the same moment
@@ -140,6 +157,15 @@ def build(slug, outdir, work):
                         for na, nb in zip(fin(x[0]), fin(y[0])):
                             if na is not nb and na['m'] != nb['m'] and na['q'] < nb['q']:
                                 slur_pairs.append((na, nb))
+    # slides: the note marked, to the next note of its voice (drawn as an arc and sounded by the left hand, like a slur)
+    slides = 0
+    for voice, t, g in piece['gliss']:
+        vn = sorted({(n['t'], n['g']) for n in piece['raw'] if n['voice'] == voice})
+        nx = next((x for x in vn if x > (t, g)), None)
+        a = [n for n in ns if n['key'] == (voice, t, g)]
+        b = [n for n in ns if nx and n['key'] == (voice,) + nx]
+        if len(a) == 1 and len(b) == 1 and (a[0], b[0]) not in slur_pairs: slur_pairs.append((a[0], b[0])); slides += 1
+    rep['slides'] = [len(piece['gliss']), slides]
     for a, b in slur_pairs: b['slur_from'] = a
     for n in ns:
         if n.get('string') and n.get('fing') == 0 and tuning[6 - n['string']] != n['m']:
@@ -172,6 +198,7 @@ def build(slug, outdir, work):
     # the notes played once, and the score's clock runs on past the last note. Such a piece is written out here from
     # the sections pieces.py names (fingered once, so a section is the same each time it comes), and must then end
     # where LilyPond's own unfolded clock ends.
+    read_end = max(n['q'] + n['d'] for n in ns)
     if cfg.get('unfold'):
         segs, at, out, pairs = [], F(0), [], []
         for a, b, times in cfg['unfold']:
@@ -181,16 +208,24 @@ def build(slug, outdir, work):
             copies = {}
             for n in ns:
                 if sa <= n['q'] < sa + (pb - pa):
-                    c = dict(n); c['q'] = n['q'] - sa + pa; c.pop('slur_from', None); copies[id(n)] = c; out.append(c)
+                    c = dict(n); c['q'] = n['q'] - sa + pa; c['mq'] = n['mq'] - sa + pa; c.pop('slur_from', None); copies[id(n)] = c; out.append(c)
             for x, y in slur_pairs:
                 if id(x) in copies and id(y) in copies:
                     pairs.append((copies[id(x)], copies[id(y)])); copies[id(y)]['slur_from'] = copies[id(x)]
         ns = sorted(out, key=lambda n: (n['q'], n['m'])); slur_pairs = pairs
         end = max(n['q'] + n['d'] for n in ns)
-        bars = [b for b in lyread.bars(piece, end) if b[0] < end]
+        if cfg.get('once'):                              # the score was read once through: its bars are written out with the notes
+            out = []
+            for pa, pb, sa in segs:
+                for a, l, printed_, up in bars:
+                    lo_, hi_ = max(a, sa), min(a + l, sa + pb - pa)
+                    if hi_ > lo_: out.append((lo_ - sa + pa, hi_ - lo_, printed_, up or lo_ > a or (lo_ == sa and pa > 0 and hi_ - lo_ < bars[1][1])))
+            bars = [b for b in out if b[0] < end]
+        else: bars = [b for b in lyread.bars(piece, end) if b[0] < end]
         rep['unfolded_here'] = [[float(a), float(b), t] for a, b, t in cfg['unfold']]
-    if abs(score_end - max(n['q'] + n['d'] for n in ns)) > 8:
+    if abs(score_end - (read_end if cfg.get('once') else max(n['q'] + n['d'] for n in ns))) > 8:
         bad.append('the notes end at beat %s and the score at beat %s: repeats in a voice of their own?' % (float(max(n['q'] + n['d'] for n in ns)), float(score_end)))
+    lifted = fingering.lift(ns, tuning) if cfg.get('lifts_ok') else []
     rv = fingering.review(ns, tuning)
     rep['review'] = {k: len(v) for k, v in rv.items()}
     if rv['pitch']: bad.append('wrong pitch on the page')
@@ -235,8 +270,12 @@ def build(slug, outdir, work):
     if len(rv['cut']) > cfg.get('cuts_ok', 0): bad.append('%d held notes cut by their own string (bars %s)' % (len(rv['cut']), ranges(cut_bars)))
     # facts
     meter = [int(x) for x in piece['steps'][0]['ts'].split('/')]
+    meters = []
+    for st in piece['steps']:
+        if st['ts'] not in meters: meters.append(st['ts'])
     hi = max(n['f'] for n in ns)
     hib = sorted({bar_at(n['q']) for n in ns if n['f'] == hi})
+    hib = [b for b in hib if b] or [1]                     # an upbeat has no number to name
     printed = len({b[2] for b in bars})
     key = cfg.get('key') or key_name(raw)
     if not key: bad.append('no key in the score: name it in pieces.py')
@@ -246,14 +285,14 @@ def build(slug, outdir, work):
     tempo_txt = ('%s, about %s = %d' % (tempo_word, unit, round(bpm / per))) if tempo_word else 'about %s = %d' % (unit, round(bpm / per))
     nb = len([b for b in barlist[:-1] if b[0]])
     facts = [('Key', key), ('Tuning', 'Low E string to D' if cfg.get('tuning') == 'dropD' else 'standard'),
-             ('Length', '%d bars, %d/%d' % (nb, meter[0], meter[1])), ('Tempo', tempo_txt),
+             ('Length', '%d bars, %s' % (nb, ', then '.join(meters))), ('Tempo', tempo_txt),
              ('Highest fret', ('%s (bar%s %s)' % (ordinal(hi), '' if len(hib) == 1 else 's', ranges(hib))) if len(hib) <= 8 else '%s (first in bar %d)' % (ordinal(hi), hib[0]))]
     # the bottom of the page
     marked_f = sum(1 for n in ns if n.get('fing') and n['f'] > 0); marked_s = sum(1 for n in ns if n.get('string') == n['s'])
     marked_o = sum(1 for n in ns if n.get('fing') == 0 and n['f'] == 0)
     rel = []
     rep_txt = ''
-    if re.search(r'\\repeat\s+volta', raw):
+    if re.search(r'\\repeat\s+volta', raw) and not any('The repeat' in x for x in cfg.get('relates', [])):
         rep_txt = ' The repeats are written out, so you play straight down the page.'
     rel.append('<li><strong>Every note is kept.</strong> All %d notes of the edition are on the page, at their pitch and in their time.%s</li>' % (len(ns), rep_txt))
     if marked_f or marked_s or marked_o:
@@ -273,6 +312,26 @@ def build(slug, outdir, work):
     picks = sorted({bar_at(n['q']) for n in ns if n.get('string_pick')})
     if cut_bars:
         rel.append('<li><strong>A note that can’t ring on.</strong> In bar%s %s a held note has to give its string to the next note before its written length is up; the edition leaves no other way.</li>' % ('' if len(cut_bars) == 1 else 's', ranges(cut_bars)))
+    if lifted:
+        lb = sorted({bar_at(q) for n, q in lifted}); rep['lifts'] = len(lifted); rep['lift_bars'] = lb
+        if len(lifted) > cfg['lifts_ok']: bad.append('%d held notes let go (bars %s)' % (len(lifted), ranges(lb)))
+        rel.append('<li><strong>Let go early.</strong> In bar%s %s a note is written to last while the hand has to reach somewhere else. The page lets it go at that moment, as a player does.</li>' % ('' if len(lb) == 1 else 's', ranges(lb)))
+    # a finger printed on a note the page plays open (the only place the hand can have it there), or a 0 no string gives
+    names = ['C', 'C♯', 'D', 'E♭', 'E', 'F', 'F♯', 'G', 'G♯', 'A', 'B♭', 'B']
+    st = [n for n in ns if n.get('mark_unmet') == 'stopped']
+    if st:
+        sb = sorted({bar_at(n['q']) for n in st})
+        rel.append('<li><strong>Fingers on open strings.</strong> In bar%s %s the edition prints a finger number on a note that is an open string under the hand; the page plays it open.</li>' % ('' if len(sb) == 1 else 's', ranges(sb)))
+    for n in ns:
+        if n.get('mark_unmet') == 'open': rel.append('<li><strong>Bar %d.</strong> The edition prints a 0 on the %s, which no open string gives; the page plays it at the %s fret.</li>' % (bar_at(n['q']), names[n['m'] % 12], ordinal(n['f'])))
+    orn = {}
+    for t, a in piece['arts']:
+        if a in ('trill', 'mordent', 'prall', 'turn', 'trillspan'):
+            q = next((n['q'] for n in ns if n['key'][1] == t and not n['grace']), None)
+            if q is not None: orn.setdefault({'trillspan': 'trill', 'prall': 'short trill'}.get(a, a), set()).add(bar_at(q))
+    if orn and not cfg.get('unfold'):
+        rel.append('<li><strong>Ornaments.</strong> The edition marks %s. The page plays the plain note there; add them once the notes are easy.</li>' % '; '.join('a %s in bar%s %s' % (k, '' if len(v) == 1 else 's', ranges(v)) for k, v in sorted(orn.items())))
+    if rep['slides'][1]: rel.append('<li><strong>Slides.</strong> An arc between two numbers on one string that are marked to slide is played with the same finger, without letting go of the string.</li>')
     for extra in cfg.get('relates', []): rel.append('<li>%s</li>' % extra)
     hows = list(cfg['how'])
     opens = sum(1 for n in ns if n['f'] == 0)
@@ -306,7 +365,12 @@ def build(slug, outdir, work):
         for q, d, m in mid: want[(float(q), m + sh)] = max(want.get((float(q), m + sh), 0), float(d))
         off = float(-min(n['q'] for n in ns)) if min(n['q'] for n in ns) < 0 else 0.0
         base = float(q0)
-        got = {(round(z['q'] + base + off, 5), z['m']): z['d'] for z in back['notes']}
+        # the page's note -> the same note's place and written length in the score (they differ only around a grace note)
+        true = {(round(float(n['q']), 5), n['m']): (float(n['mq']), float(n['wd']), float(n['d'])) for n in ns}
+        got = {}
+        for z in back['notes']:
+            tq, td, pd = true.get((round(z['q'] + base, 5), z['m']), (z['q'] + base, z['d'], z['d']))
+            got[(round(tq + off, 5), z['m'])] = td if abs(pd - z['d']) < 1e-5 else z['d']
         if segs:
             # fold the page back onto the score as written: every section must come out the same each time it is played
             folded, times = {}, {}
@@ -318,7 +382,7 @@ def build(slug, outdir, work):
             need = {}
             for a, b, t in cfg['unfold']:
                 for k in want:
-                    if float(a) - 1e-6 <= k[0] < float(b) - 1e-6: need[k] = t
+                    if float(a) - 1e-6 <= k[0] < float(b) - 1e-6: need[(round(k[0], 5), k[1])] = need.get((round(k[0], 5), k[1]), 0) + t
             if times != need: bad.append('the written-out repeats do not hold every note the right number of times')
             got = folded
         want = {(round(k[0], 5), k[1]): v for k, v in want.items()}
@@ -326,8 +390,10 @@ def build(slug, outdir, work):
         # a pitch struck again while still written to sound ends early in a MIDI file (see lyread.midi_check)
         again = {}
         for (q, m) in got: again.setdefault(m, []).append(q)
+        gr_at = [float(n['mq']) + off for n in ns if n['grace']]
         def same(k):
             if abs(want[k] - got[k]) < 1e-5: return True
+            if want[k] < got[k] and any(abs(k[0] + want[k] - g_) < 0.01 for g_ in gr_at): return True
             later = sorted(q for q in again[k[1]] if k[0] < q < k[0] + got[k] - 1e-6)
             return bool(later) and (abs(want[k] - (later[0] - k[0])) < 1e-5 or want[k] >= got[k])
         wrong = [k for k in want if k in got and not same(k)]

@@ -4,7 +4,11 @@ import sys, re, os
 HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, HERE)
 import lyread as R, fingering as FG
 f = sys.argv[1]; w = '/home/claude/mutopia/probe/' + re.sub(r'\W+', '_', f)
-p = R.load(w); ns = R.notes(p)
+p = R.load(w)
+ns = R.notes(p)
+m_ = sorted(__import__('glob').glob(w + '/*.mid*'))
+if m_: R.graces_from_midi(ns, m_[0], R.midi_octave(ns, m_[0]))
+R.settle_graces(ns)
 tun = FG.DROP_D if min(n['m'] for n in ns) < 40 else FG.STD
 for n in ns:
     if n.get('string') and n.get('fing') == 0 and tun[6 - n['string']] != n['m']: n['fing'] = None

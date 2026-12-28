@@ -178,7 +178,7 @@ function measure(){
     var ks = [];
     for (var k = 0; k < ONS.length; k++) if (ONS[k].bar === b) ks.push(k);
     ks.forEach(function(k){
-      if (shapeAt[k] != null){ if (x - lastShape < GAP) x = lastShape + GAP; lastShape = x; }
+      if (shapeAt[k] != null){ var room = GAP + (SHAPES[shapeAt[k]].lo > 9 ? 10 : 0); if (x - lastShape < room) x = lastShape + room; lastShape = x; }
       xs.push(x); x += spacing(ONS[k].ioi);
     });
     barGeom.push({b: b, ks: ks, xs: xs, w: Math.max(44, x + 4), firstShape: ks.length && shapeAt[ks[0]] != null});

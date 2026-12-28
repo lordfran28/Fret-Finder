@@ -5,7 +5,7 @@ HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, HERE); sys
 import lydump, lyread, fingering
 ROOT = '/home/claude/mutopia/mp/ftp'; WORK = '/home/claude/mutopia/probe'; OUT = os.environ.get('PROBE_OUT', '/home/claude/mutopia/probe.jsonl')
 done = {json.loads(l)['ly'] for l in open(OUT)} if os.path.exists(OUT) else set()
-files = [l.split(' | ')[0][4:] for l in open('/home/claude/mutopia/list.txt')]
+files = [l.split(' | ')[0][4:] for l in open(os.environ.get('PROBE_LIST', '/home/claude/mutopia/list.txt'))]
 pat = sys.argv[1] if len(sys.argv) > 1 else '.'
 for f in files:
     if f in done or not re.search(pat, f): continue
@@ -29,6 +29,7 @@ for f in files:
             sh = lyread.midi_octave(ns, mids[0]); r['shift'] = sh
             r['lostgrace'] = len(lyread.graces_from_midi(ns, mids[0], sh))
             d, l, tempo = lyread.midi_check(ns, mids[0], sh); r['diff'] = len(d); r['lens'] = len(l); r['bpm'] = round(60e6 / tempo, 1) if tempo else None
+        lyread.settle_graces(ns)
         tun = fingering.DROP_D if r['lo'] < 40 else fingering.STD
         t = time.time(); fingering.solve(ns, tun); rv = fingering.review(ns, tun); r['review'] = {k: len(v) for k, v in rv.items()}; r['solve'] = round(time.time() - t, 1)
         r['maxfret'] = max(n['f'] for n in ns)

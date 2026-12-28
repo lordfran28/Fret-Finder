@@ -46,9 +46,9 @@
             (let ((k (car p)) (ev (cdr p)))
               (case k
                 ((n) (let ((pt (ly:event-property ev 'pitch)))
-                       (format ff-port "N\t~a\t~a\t~a\t~a\t~a\t~a\t~a\t~a\n" id staff now
+                       (format ff-port "N\t~a\t~a\t~a\t~a\t~a\t~a\t~a\t~a\t~a\n" id staff now
                          (ly:pitch-semitones pt) (ff-mom (ly:event-property ev 'length))
-                         (ly:context-property ctx 'clefTransposition 0) (ff-arts ev) (ly:context-id ctx))))
+                         (ly:context-property ctx 'clefTransposition 0) (ff-arts ev) (ly:context-id ctx) (ly:context-property ctx 'minimumFret 0))))
                 ((t) (format ff-port "T\t~a\t~a\t~a\n" id staff now))
                 ((s) (format ff-port "S\t~a\t~a\t~a\t~a\n" id staff now (ly:event-property ev 'span-direction)))
                 ((f) (format ff-port "F\t~a\t~a\t~a\t~a\n" id staff now (ly:event-property ev 'digit)))

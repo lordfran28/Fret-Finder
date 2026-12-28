@@ -5,7 +5,7 @@ cd "$(dirname "$0")"
 for s in "$@"; do
   flock /tmp/heavy.lock python3 build.py $s 2>&1 | grep -E "^==" 
   [ -f /home/claude/mutopia/out/$s/page.html ] || continue
-  for try in 1 2 3 4; do flock /tmp/heavy.lock python3 pagetest.py $s > /tmp/pt.out 2>/tmp/pt.err && break; sleep 8; done
+  for try in 1 2 3 4; do flock /tmp/light.lock python3 pagetest.py $s --shot > /tmp/pt.out 2>/tmp/pt.err && break; sleep 8; done
   python3 -c "
 import json
 r=json.load(open('/home/claude/mutopia/out/$s/pagetest.json'))
