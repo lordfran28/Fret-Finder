@@ -917,6 +917,22 @@
       });
     } catch (e) { /* no sound here */ }
   }
+  /* A bar that is now one run has no chord diagram, so the chords it had before stand in the run's own arrows
+     (28 December 2026, У твоего окна). */
+  function wasUnderRun(step) {
+    var out = [], seen = {}; if (!CP || !CP.replaced || !D || !D.tracks) return out;
+    var m = /^fs-(.+)-(\d+)-(\d+)$/.exec((step.getAttribute("data-mark") || "").split(" ")[0]); if (!m) return out;
+    var T = D.tracks.filter(function (t) { return (t.key || "full") === m[1]; })[0], B = T && T.bars && T.bars[+m[2]];
+    if (!B || (B.items || []).some(function (it) { return it && it[0] !== "R"; })) return out;
+    CP.replaced.forEach(function (r) {
+      if (String(r.where || "").replace(/^Bars?\s+/, "").split(/[\u2013\u2014-]/)[0].trim() !== String(B.label)) return;
+      (r.chords || []).forEach(function (bar) { (bar || []).forEach(function (c) {
+        if (!c || !c.f || seen[c.c + fstr(c.f)]) return; seen[c.c + fstr(c.f)] = 1;
+        out.push({ name: plain(c.c), f: pad(c.f), why: "The chord that was here before: " + disp(plain(c.c)) + (r.title ? ". " + r.title : "") });
+      }); });
+    });
+    return out.slice(0, 6);
+  }
   function setupRuns() {
     var steps = Array.prototype.slice.call(document.querySelectorAll(".step.is-run")).filter(function (s) { return s.querySelector(":scope > svg.dg") && !s.__ffRun; });
     if (!steps.length) return;
@@ -938,6 +954,7 @@
         if (pts0 && pts0.length >= 2) { try { list = list.concat(runWays(pts0)); } catch (e) { /* keep the page's own */ } }
         var wr = wasRow(step);
         if (wr) list.push({ pts: [], chord: { name: plain(wr.was.c), f: pad(wr.was.f) }, why: wr.was.why });
+        if (!wr) wasUnderRun(step).forEach(function (o) { list.push({ pts: [], chord: { name: o.name, f: o.f }, why: o.why }); });
         if (list.length < 2) { box.style.display = "none"; why.style.display = "none"; }
         return list;
       }
@@ -957,7 +974,7 @@
         }
         if (sound) { if (o.chord) strum(o.chord.f); else pluckRun(o.pts); }
       }
-      function keyOf(o) { return o.chord ? "was" : o.pts.map(function (p) { return p.i + ":" + p.f; }).join(" "); }
+      function keyOf(o) { return o.chord ? "was" + (o.why.indexOf("The chord that was here before") === 0 ? ":" + fstr(o.chord.f) : "") : o.pts.map(function (p) { return p.i + ":" + p.f; }).join(" "); }
       function remember() { var o = load(); if (idx) o[mark] = keyOf(list[idx]); else delete o[mark]; save(o); }
       box.querySelectorAll("button")[0].addEventListener("click", function (e) { e.stopPropagation(); show(idx - 1, true); remember(); });
       box.querySelectorAll("button")[1].addEventListener("click", function (e) { e.stopPropagation(); show(idx + 1, true); remember(); });
