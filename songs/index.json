@@ -1,6 +1,6 @@
 {
  "app": "Fret Finder",
- "generatedAt": "2026-12-28T03:42:48Z",
+ "generatedAt": "2026-12-28T03:56:14Z",
  "songs": [
   {
    "id": "i-wonder-whos-kissing-her-now",
@@ -1000,6 +1000,15 @@
    "kind": "arrangement",
    "instrument": "guitar",
    "addedAt": "2026-12-28T03:42:48Z"
+  },
+  {
+   "id": "ya-vstretil-vas",
+   "file": "songs/ya-vstretil-vas/",
+   "page": "songs/ya-vstretil-vas/",
+   "title": "Я встретил вас",
+   "kind": "arrangement",
+   "instrument": "guitar",
+   "addedAt": "2026-12-28T03:56:14Z"
   }
  ]
 }

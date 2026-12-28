@@ -1,0 +1,23 @@
+{
+ "title": "Я встретил вас",
+ "kind": "arrangement",
+ "instrument": "guitar",
+ "files": [
+  "index.html",
+  "vas-guitar-open.mp3",
+  "real.html",
+  "real.html.locked",
+  "vas-voice-open.mp3.locked",
+  "vas-guitar-real.mp3.locked",
+  "vas-voice-real.mp3.locked",
+  "eight.html",
+  "vas-guitar-open-8.mp3",
+  "vas-voice-open-8.mp3.locked",
+  "real8.html",
+  "real8.html.locked",
+  "vas-guitar-real-8.mp3.locked",
+  "vas-voice-real-8.mp3.locked"
+ ],
+ "source": "The recording of «Я встретил вас» (words Tyutchev, 1870) sent by the owner, taken down from the record in C minor and set in G minor, in conversation, 27 December 2026",
+ "addedAt": "2026-12-28T03:56:14Z"
+}
