@@ -1,6 +1,6 @@
 {
  "app": "Fret Finder",
- "generatedAt": "2026-12-28T02:40:20Z",
+ "generatedAt": "2026-12-28T03:01:30Z",
  "songs": [
   {
    "id": "i-wonder-whos-kissing-her-now",
@@ -982,6 +982,15 @@
    "kind": "arrangement",
    "instrument": "guitar",
    "addedAt": "2026-12-28T02:40:19Z"
+  },
+  {
+   "id": "break-it-to-me-gently",
+   "file": "songs/break-it-to-me-gently/",
+   "page": "songs/break-it-to-me-gently/",
+   "title": "Break It to Me Gently",
+   "kind": "arrangement",
+   "instrument": "guitar",
+   "addedAt": "2026-12-28T03:01:30Z"
   }
  ]
 }

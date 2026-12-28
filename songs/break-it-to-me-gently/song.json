@@ -1,0 +1,23 @@
+{
+ "title": "Break It to Me Gently",
+ "kind": "arrangement",
+ "instrument": "guitar",
+ "files": [
+  "index.html",
+  "gently-guitar-open.mp3",
+  "real.html",
+  "real.html.locked",
+  "gently-voice-open.mp3.locked",
+  "gently-guitar-real.mp3.locked",
+  "gently-voice-real.mp3.locked",
+  "eight.html",
+  "gently-guitar-open-8.mp3",
+  "gently-voice-open-8.mp3.locked",
+  "real8.html",
+  "real8.html.locked",
+  "gently-guitar-real-8.mp3.locked",
+  "gently-voice-real-8.mp3.locked"
+ ],
+ "source": "Dean Martin’s recording sent by the owner (F major), taken down from the record in its own key, in conversation, 27 December 2026",
+ "addedAt": "2026-12-28T03:01:30Z"
+}
