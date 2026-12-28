@@ -1,1 +1,11 @@
-<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="ff-locked-file" content="real.html.locked"><meta name="ff-also" content="songtab.js"><title>Night and Day · Guitar</title><style>body{margin:0;background:#F1F2F4}@media (prefers-color-scheme:dark){body{background:#15171B}}</style><script src="../../assets/locked-page.js"></script></head><body></body></html>
+<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="ff-locked-file" content="real.html.locked"><meta name="ff-also" content="songtab.js"><title>Night and Day · Guitar</title><style>body{margin:0;background:#F1F2F4}@media (prefers-color-scheme:dark){body{background:#15171B}}</style><meta name="ff-eight" content="eight.html"><script src="../../assets/eight.js"></script><script>
+if(!window.FF_LEAVING){
+  document.write=function(h){ delete document.write;
+    h=h.replace(/<meta name="ff-eight"[^>]*>/g,"").replace(/<script src="[^"]*eight\.js"[^>]*><\/script>/g,"");
+    var a='<meta name="ff-eight" content="eight.html"><script src="../../assets/eight.js"><\/script>';
+    var n=h.replace(/<head(\s[^>]*)?>/i,function(m){return m+a;});
+    if(n===h) n=h.replace(/<meta charset[^>]*>/i,function(m){return m+a;});
+    document.write(n===h?a+h:n); };
+  var s=document.createElement("script"); s.src="../../assets/locked-page.js"; document.head.appendChild(s);
+}
+</script></head><body></body></html>
