@@ -1,6 +1,6 @@
 {
  "app": "Fret Finder",
- "generatedAt": "2026-12-28T02:06:07Z",
+ "generatedAt": "2026-12-28T02:40:20Z",
  "songs": [
   {
    "id": "i-wonder-whos-kissing-her-now",
@@ -973,6 +973,15 @@
    "kind": "arrangement",
    "instrument": "guitar",
    "addedAt": "2026-12-28T02:06:07Z"
+  },
+  {
+   "id": "tie-a-yellow-ribbon",
+   "file": "songs/tie-a-yellow-ribbon/",
+   "page": "songs/tie-a-yellow-ribbon/",
+   "title": "Tie a Yellow Ribbon Round the Old Oak Tree",
+   "kind": "arrangement",
+   "instrument": "guitar",
+   "addedAt": "2026-12-28T02:40:19Z"
   }
  ]
 }
