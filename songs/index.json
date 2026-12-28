@@ -1,6 +1,6 @@
 {
  "app": "Fret Finder",
- "generatedAt": "2026-12-28T03:01:30Z",
+ "generatedAt": "2026-12-28T03:42:48Z",
  "songs": [
   {
    "id": "i-wonder-whos-kissing-her-now",
@@ -991,6 +991,15 @@
    "kind": "arrangement",
    "instrument": "guitar",
    "addedAt": "2026-12-28T03:01:30Z"
+  },
+  {
+   "id": "easy-to-love",
+   "file": "songs/easy-to-love/",
+   "page": "songs/easy-to-love/",
+   "title": "Easy to Love",
+   "kind": "arrangement",
+   "instrument": "guitar",
+   "addedAt": "2026-12-28T03:42:48Z"
   }
  ]
 }
