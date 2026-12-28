@@ -476,12 +476,13 @@ function dg(fr, opt){ opt = opt || {}; const dots = opt.dots || [], bg = opt.bg;
   const all = fr.concat(dots.map(d => d[1])).concat(bg ? bg : []).filter(x => x > 0);
   const maxF = all.length ? Math.max(...all) : 0, minF = all.length ? Math.min(...all) : 1;
   const start = maxF > 5 ? minF : 1, rows = Math.max(4, maxF - start + 1);
-  const x0 = 18, sw = 13.4, W = x0 + (NSTR - 1) * sw + 15, y0 = 20, fh = opt.small ? 14 : 16, H = y0 + rows*fh + 6;
+  const x0 = NSTR > 6 ? 28 : 18, sw = 13.4, W = x0 + (NSTR - 1) * sw + 15, y0 = 20, fh = opt.small ? 14 : 16, H = y0 + rows*fh + 6;
   const svg = document.createElementNS(NS,'svg'); svg.setAttribute('viewBox',`0 0 ${W} ${H}`); svg.setAttribute('aria-hidden','true');
   const el = (t, a, tx) => { const e = document.createElementNS(NS, t); for (const k in a) e.setAttribute(k, a[k]); if (tx != null) e.textContent = tx; svg.appendChild(e); return e; };
+  if (NSTR > 6) el('line',{x1:x0-5,y1:y0,x2:x0-5,y2:y0,visibility:'hidden'});
   for (let s=0;s<NSTR;s++) el('line',{x1:x0+s*sw,y1:y0,x2:x0+s*sw,y2:y0+rows*fh,class:'s'});
   for (let r=0;r<=rows;r++) el('line',{x1:x0,y1:y0+r*fh,x2:x0+(NSTR-1)*sw,y2:y0+r*fh,class:(r===0&&start===1)?'nut':'f'});
-  if (start > 1) el('text',{x:x0-8,y:y0+fh*0.5+3,class:'fn'}, start);
+  if (start > 1) el('text',{x:x0-(NSTR > 6 ? 13 : 8),y:y0+fh*0.5+3,class:'fn'}, start);
   const cy = f => y0 + (f-start)*fh + fh/2;
   if (bg) bg.forEach((x, s) => { if (x > 0) el('circle',{cx:x0+s*sw, cy:cy(x), r:4.6, class:'gx'}); });
   let first = true;
@@ -601,7 +602,7 @@ const DATA = {"song": {"id": "chet-everything", "singer": "Chet", "sharps": true
 const SRC = {"motion": {"name": "Guitar Player: Have You Exhausted the Possibilities of Open Chords and Barre Chords? (Patrick Brennan)", "url": "https://www.guitarplayer.com/lessons/have-you-exhausted-the-possibilities-of-open-chords-and-barre-chords-heres-how-to-make-your-progressions-sound-more-interesting", "what": "treating every chord note as a line: held notes, steps, opposite motion"}, "ted-greene": {"name": "Ted Greene: Solo Guitar Strategies and Concepts (personal notes)", "url": "https://www.tedgreene.com/images/lessons/other/SoloGuitarStrategiesConcepts-TedGreenePersonalNotes.pdf", "what": "“moving any voice in any chord”; chromatic lines inside a held chord"}, "wyble": {"name": "Wikipedia: Jimmy Wyble", "url": "https://en.wikipedia.org/wiki/Jimmy_Wyble", "what": "two independent lines on one guitar; his book The Art of Two-Line Improvisation"}, "pg-counterpoint": {"name": "Premier Guitar: The Guitarist’s Guide to Counterpoint (Gustavo Assis-Brasil)", "url": "https://www.premierguitar.com/the-guitarists-guide-to-counterpoint", "what": "two lines at once, moving together or in opposite directions"}, "approach": {"name": "Wikipedia: Approach chord", "url": "https://en.wikipedia.org/wiki/Approach_chord", "what": "a chord a half step above or below the one you are heading to"}, "tritone": {"name": "Wikipedia: Tritone substitution", "url": "https://en.wikipedia.org/wiki/Tritone_substitution", "what": "A7 standing in for D♯7, a half step above G♯m7"}, "jgl-dim": {"name": "JazzGuitar.be: Diminished Chords", "url": "https://www.jazzguitar.be/blog/diminished-chords", "what": "the same shape every 3 frets; a dim7 as a passing chord"}, "shell": {"name": "Jazz Guitar Lessons: How to Play Shell Voicings for Jazz Guitar", "url": "https://www.jazzguitarlessons.net/blog/shell-voicings-jazz-guitar", "what": "root, 3rd and 7th; room for a soloist on top"}, "record": {"name": "The record and your chart", "url": null, "what": "Chet’s melody and the chart’s changes, timed against his voice"}};
 (function () {
   const OPEN = (DATA.song && DATA.song.tuning) || [40, 45, 50, 55, 59, 64]; const NSTR = OPEN.length;
-  const SN = OPEN.map((m, i) => i === OPEN.length - 1 ? 'e' : ['C', 'C#', 'D', 'D#', 'E', 'F', 'F#', 'G', 'G#', 'A', 'A#', 'B'][m % 12]);
+  const SN = OPEN.map((m, i) => i === OPEN.length - 1 ? 'e' : ['C', 'C#', 'D', 'D#', 'E', 'F', 'F#', 'G', 'G#', 'A', 'Bb', 'B'][m % 12]).map((x, i, all) => all.some(z => z.length > 1) ? x.padEnd(2) : x);
   const PCN = { 'C': 0, 'C#': 1, 'Db': 1, 'D': 2, 'D#': 3, 'Eb': 3, 'E': 4, 'F': 5, 'F#': 6, 'Gb': 6, 'G': 7, 'G#': 8, 'Ab': 8, 'A': 9, 'A#': 10, 'Bb': 10, 'B': 11 };
   const SHARP = ['C', 'C♯', 'D', 'D♯', 'E', 'F', 'F♯', 'G', 'G♯', 'A', 'A♯', 'B'];
   const FLAT = ['C', 'D♭', 'D', 'E♭', 'E', 'F', 'G♭', 'G', 'A♭', 'A', 'B♭', 'B'];
@@ -1024,9 +1025,9 @@ const SRC = {"motion": {"name": "Guitar Player: Have You Exhausted the Possibili
       }
     });
     const rows = SN.slice().reverse().map(x => x + '|');
-    let head = '  ', dur = '  ';
+    let head = SN[0].length > 1 ? '   ' : '  ', dur = head;
     cols.forEach(col => {
-      const ds = col.ds !== undefined ? col.ds : (DUR[col.d] || String(col.d));
+      const ds = col.ds !== undefined ? col.ds : (DUR[col.d] || (d => { const w = Math.floor(d + 1e-6), r = d - w, x = [[1/3, '⅓'], [2/3, '⅔'], [0.75, '¾'], [0.25, '¼'], [0.5, '½']].find(q => Math.abs(q[0] - r) < 0.02); return r < 0.02 ? String(w) : (w || '') + (x ? x[1] : String(+r.toFixed(2)).slice(1)); })(col.d));
       const w = Math.max(3, ...col.c.map(x => x.length + 2), col.h.length + 1, ds.length + 1);
       for (let r = 0; r < NSTR; r++) {
         if (col.trem !== undefined && NSTR - 1 - r === col.trem) rows[r] += (col.c[NSTR - 1 - r] ? '-' + col.c[NSTR - 1 - r] : '~').padEnd(w, '~');
