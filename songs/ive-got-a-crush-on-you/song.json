@@ -5,7 +5,9 @@
  "files": [
   "index.html",
   "crush-guitar.mp3",
-  "crush-voice.mp3.locked"
+  "crush-voice.mp3.locked",
+  "eight.html",
+  "crush-guitar-8.mp3"
  ],
  "source": "https://claude.ai/artifact/FAkhWtwzEuotNEW7A8vnm6",
  "addedAt": "2026-11-01"
