@@ -12,7 +12,16 @@
   "yvle-voice-real.mp3.locked",
   "yvle-record.mp3.locked",
   "eight.html",
-  "yvle-guitar-8.mp3"
+  "yvle-guitar-8.mp3",
+  "rec.html",
+  "rec8.html",
+  "rec.html.locked",
+  "rec8.html.locked",
+  "yvle-guitar-rec.mp3.locked",
+  "yvle-voice-rec.mp3.locked",
+  "yvle-guitar-rec-8.mp3.locked",
+  "yvle-voice-rec-8.mp3.locked",
+  "yvle-record-rec.mp3.locked"
  ],
  "addedAt": "2026-11-20T22:54:56Z"
 }
